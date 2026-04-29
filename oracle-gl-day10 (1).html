@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Oracle GL Day 10 – Budgetary Control & Financial Controls</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0a1628;
+    --navy-mid: #0f2244;
+    --navy-light: #1a3560;
+    --gold: #c9962a;
+    --gold-light: #f0c040;
+    --gold-pale: #fff4d6;
+    --teal: #00b4d8;
+    --teal-dark: #0077a8;
+    --white: #f8f9ff;
+    --gray: #8a9bb5;
+    --red-soft: #e05c5c;
+    --green-soft: #3ecf8e;
+    --card-bg: rgba(255,255,255,0.04);
+    --card-border: rgba(201,150,42,0.18);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--navy);
+    color: var(--white);
+    font-family: 'DM Sans', sans-serif;
+    overflow-x: hidden;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: rgba(10,22,40,0.88);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--card-border);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 2.5rem;
+    height: 62px;
+  }
+  .nav-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem; font-weight: 700;
+    color: var(--gold-light);
+    letter-spacing: 0.04em;
+  }
+  .nav-links { display: flex; gap: 1.6rem; list-style: none; }
+  .nav-links a {
+    font-size: 0.78rem; font-weight: 500; letter-spacing: 0.08em;
+    color: var(--gray); text-decoration: none; text-transform: uppercase;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--gold-light); }
+  .nav-badge {
+    background: linear-gradient(135deg, var(--gold), var(--gold-light));
+    color: var(--navy); font-size: 0.72rem; font-weight: 700;
+    padding: 4px 12px; border-radius: 20px; letter-spacing: 0.06em;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; padding: 6rem 2rem 4rem;
+    position: relative; overflow: hidden;
+  }
+  .hero-bg {
+    position: absolute; inset: 0; z-index: 0;
+    background:
+      radial-gradient(ellipse 80% 50% at 50% 0%, rgba(201,150,42,0.14) 0%, transparent 70%),
+      radial-gradient(ellipse 60% 40% at 80% 80%, rgba(0,180,216,0.10) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 50% at 10% 60%, rgba(10,60,140,0.3) 0%, transparent 60%);
+  }
+  .hero-grid {
+    position: absolute; inset: 0; z-index: 0;
+    background-image:
+      linear-gradient(rgba(201,150,42,0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(201,150,42,0.06) 1px, transparent 1px);
+    background-size: 60px 60px;
+    mask-image: radial-gradient(ellipse at center, black 30%, transparent 80%);
+  }
+  .hero-content { position: relative; z-index: 1; max-width: 860px; }
+  .hero-eyebrow {
+    display: inline-flex; align-items: center; gap: 10px;
+    background: rgba(201,150,42,0.12); border: 1px solid rgba(201,150,42,0.3);
+    border-radius: 30px; padding: 6px 18px; margin-bottom: 2rem;
+    font-size: 0.78rem; font-weight: 600; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--gold-light);
+    animation: fadeDown 0.7s ease both;
+  }
+  .hero-eyebrow span.dot { width: 7px; height: 7px; border-radius: 50%; background: var(--gold-light); display: inline-block; animation: pulse 1.8s infinite; }
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.6rem, 6vw, 5rem);
+    font-weight: 900; line-height: 1.07;
+    color: var(--white);
+    animation: fadeUp 0.8s 0.15s ease both;
+  }
+  .hero h1 em { font-style: normal; color: var(--gold-light); }
+  .hero-sub {
+    margin-top: 1.5rem; font-size: 1.08rem; color: var(--gray);
+    max-width: 600px; margin-inline: auto; line-height: 1.7;
+    animation: fadeUp 0.8s 0.28s ease both;
+  }
+  .hero-tags {
+    margin-top: 2.4rem; display: flex; flex-wrap: wrap; gap: 10px;
+    justify-content: center;
+    animation: fadeUp 0.8s 0.4s ease both;
+  }
+  .hero-tag {
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 20px; padding: 6px 16px;
+    font-size: 0.78rem; font-weight: 500; color: var(--gray);
+  }
+  .hero-scroll {
+    margin-top: 3.5rem; display: flex; flex-direction: column; align-items: center; gap: 8px;
+    font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gray);
+    animation: fadeUp 0.8s 0.55s ease both;
+  }
+  .scroll-arrow {
+    width: 28px; height: 28px; border: 1px solid rgba(201,150,42,0.35);
+    border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    animation: bounce 2s infinite;
+  }
+
+  /* ── SECTIONS ── */
+  section { padding: 6rem 2rem; }
+  .container { max-width: 1140px; margin: 0 auto; }
+  .section-label {
+    font-size: 0.72rem; letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--gold); font-weight: 600; margin-bottom: 0.6rem;
+  }
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.8rem, 4vw, 3rem);
+    font-weight: 800; line-height: 1.15;
+    margin-bottom: 1rem;
+  }
+  .section-desc { color: var(--gray); font-size: 1rem; line-height: 1.7; max-width: 560px; }
+  .divider {
+    width: 60px; height: 3px;
+    background: linear-gradient(90deg, var(--gold), var(--gold-light));
+    border-radius: 2px; margin-bottom: 1.2rem;
+  }
+
+  /* ── OVERVIEW CARDS ── */
+  .overview-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 1.2rem; margin-top: 3rem;
+  }
+  .overview-card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 14px; padding: 1.6rem 1.4rem;
+    transition: transform 0.3s, border-color 0.3s, box-shadow 0.3s;
+    cursor: default;
+    opacity: 0; transform: translateY(30px);
+    animation: cardIn 0.6s ease forwards;
+  }
+  .overview-card:hover {
+    transform: translateY(-6px);
+    border-color: rgba(201,150,42,0.45);
+    box-shadow: 0 16px 40px rgba(0,0,0,0.4), 0 0 0 1px rgba(201,150,42,0.15);
+  }
+  .card-icon {
+    width: 44px; height: 44px; border-radius: 10px;
+    background: linear-gradient(135deg, var(--gold) 0%, var(--gold-light) 100%);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.3rem; margin-bottom: 1rem;
+  }
+  .card-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.68rem; color: var(--gold); margin-bottom: 0.4rem; letter-spacing: 0.08em;
+  }
+  .card-title { font-weight: 600; font-size: 0.95rem; margin-bottom: 0.4rem; }
+  .card-desc { font-size: 0.82rem; color: var(--gray); line-height: 1.6; }
+
+  /* ── FLOW DIAGRAM ── */
+  .flow-section { background: var(--navy-mid); }
+  .flow-container {
+    display: flex; align-items: center; flex-wrap: wrap;
+    gap: 0; margin-top: 3rem; justify-content: center;
+  }
+  .flow-step {
+    display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
+    padding: 1rem;
+    opacity: 0; transform: translateX(-20px);
+  }
+  .flow-step.visible { animation: slideRight 0.5s ease forwards; }
+  .flow-bubble {
+    width: 84px; height: 84px; border-radius: 50%;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-size: 1.4rem; position: relative;
+    border: 2px solid rgba(201,150,42,0.3);
+    background: rgba(201,150,42,0.08);
+    transition: background 0.3s, border-color 0.3s, transform 0.3s;
+  }
+  .flow-step:hover .flow-bubble {
+    background: rgba(201,150,42,0.18);
+    border-color: var(--gold);
+    transform: scale(1.12);
+  }
+  .flow-label { font-size: 0.72rem; font-weight: 600; text-align: center; color: var(--gray); max-width: 90px; }
+  .flow-arrow {
+    color: var(--gold); font-size: 1.4rem; opacity: 0.5;
+    margin: 0 -0.3rem;
+  }
+
+  /* ── CONTROL COMPARISON ── */
+  .comparison-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-top: 3rem;
+  }
+  .compare-card {
+    border-radius: 18px; padding: 2.2rem;
+    position: relative; overflow: hidden;
+  }
+  .compare-card.advisory {
+    background: linear-gradient(135deg, rgba(60,140,255,0.10), rgba(0,180,216,0.06));
+    border: 1px solid rgba(0,180,216,0.25);
+  }
+  .compare-card.absolute {
+    background: linear-gradient(135deg, rgba(224,92,92,0.12), rgba(180,30,30,0.06));
+    border: 1px solid rgba(224,92,92,0.28);
+  }
+  .compare-badge {
+    display: inline-block; padding: 4px 14px; border-radius: 20px;
+    font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+    margin-bottom: 1.2rem;
+  }
+  .advisory .compare-badge { background: rgba(0,180,216,0.2); color: var(--teal); }
+  .absolute .compare-badge { background: rgba(224,92,92,0.2); color: var(--red-soft); }
+  .compare-card h3 { font-family: 'Playfair Display', serif; font-size: 1.6rem; margin-bottom: 0.6rem; }
+  .compare-card p { color: var(--gray); font-size: 0.9rem; line-height: 1.7; margin-bottom: 1.2rem; }
+  .compare-features { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  .compare-features li { font-size: 0.85rem; display: flex; align-items: center; gap: 8px; }
+  .compare-features li::before { content: ''; width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .advisory .compare-features li::before { background: var(--teal); }
+  .absolute .compare-features li::before { background: var(--red-soft); }
+  .compare-example {
+    margin-top: 1.5rem; padding: 1rem 1.2rem;
+    background: rgba(0,0,0,0.25); border-radius: 10px;
+    font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; line-height: 1.8;
+  }
+  .ex-label { color: var(--gold); font-weight: 600; }
+
+  /* ── ENCUMBRANCE LIFECYCLE ── */
+  .lifecycle-section { background: var(--navy); }
+  .lifecycle-track {
+    margin-top: 3.5rem; position: relative;
+    display: flex; gap: 0; flex-direction: column;
+  }
+  .lifecycle-track::before {
+    content: ''; position: absolute; left: 40px; top: 40px; bottom: 40px;
+    width: 2px; background: linear-gradient(180deg, var(--gold), var(--teal));
+    border-radius: 2px;
+  }
+  .lifecycle-item {
+    display: flex; align-items: flex-start; gap: 2rem;
+    padding: 1.6rem 0; position: relative;
+    opacity: 0; transform: translateX(-20px);
+    transition: opacity 0.5s, transform 0.5s;
+  }
+  .lifecycle-item.visible { opacity: 1; transform: translateX(0); }
+  .lc-dot {
+    width: 80px; height: 80px; border-radius: 50%; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.6rem; z-index: 1; border: 3px solid;
+    transition: transform 0.3s;
+  }
+  .lifecycle-item:hover .lc-dot { transform: scale(1.1); }
+  .lc-commitment .lc-dot { background: rgba(0,180,216,0.15); border-color: var(--teal); }
+  .lc-obligation .lc-dot { background: rgba(201,150,42,0.15); border-color: var(--gold); }
+  .lc-expenditure .lc-dot { background: rgba(62,207,142,0.15); border-color: var(--green-soft); }
+  .lc-content { padding-top: 0.8rem; }
+  .lc-stage {
+    font-size: 0.7rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase;
+    margin-bottom: 0.3rem;
+  }
+  .lc-commitment .lc-stage { color: var(--teal); }
+  .lc-obligation .lc-stage { color: var(--gold); }
+  .lc-expenditure .lc-stage { color: var(--green-soft); }
+  .lc-content h3 { font-family: 'Playfair Display', serif; font-size: 1.4rem; margin-bottom: 0.4rem; }
+  .lc-content p { color: var(--gray); font-size: 0.9rem; line-height: 1.6; max-width: 500px; }
+  .lc-amount {
+    margin-top: 0.8rem; font-family: 'JetBrains Mono', monospace;
+    font-size: 0.85rem; padding: 6px 14px; border-radius: 8px;
+    display: inline-block;
+  }
+  .lc-commitment .lc-amount { background: rgba(0,180,216,0.12); color: var(--teal); }
+  .lc-obligation .lc-amount { background: rgba(201,150,42,0.12); color: var(--gold-light); }
+  .lc-expenditure .lc-amount { background: rgba(62,207,142,0.12); color: var(--green-soft); }
+
+  /* ── RECONCILIATION ── */
+  .recon-section { background: var(--navy-mid); }
+  .recon-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 1.2rem; margin-top: 3rem;
+  }
+  .recon-card {
+    border-radius: 14px; padding: 1.6rem;
+    border: 1px solid; text-align: center;
+    transition: transform 0.3s, box-shadow 0.3s;
+  }
+  .recon-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+  }
+  .recon-card.ap { border-color: rgba(201,150,42,0.3); background: rgba(201,150,42,0.06); }
+  .recon-card.ar { border-color: rgba(0,180,216,0.3); background: rgba(0,180,216,0.06); }
+  .recon-card.fa { border-color: rgba(62,207,142,0.3); background: rgba(62,207,142,0.06); }
+  .recon-card.py { border-color: rgba(200,100,200,0.3); background: rgba(200,100,200,0.06); }
+  .recon-icon { font-size: 2rem; margin-bottom: 0.8rem; }
+  .recon-card h3 { font-size: 1rem; font-weight: 700; margin-bottom: 0.6rem; }
+  .recon-card ul { list-style: none; font-size: 0.8rem; color: var(--gray); display: flex; flex-direction: column; gap: 5px; }
+  .recon-card ul li::before { content: '→ '; color: var(--gold); }
+
+  /* ── SCENARIOS ── */
+  .scenario-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 1.6rem; margin-top: 3rem;
+  }
+  .scenario-card {
+    background: var(--card-bg); border: 1px solid var(--card-border);
+    border-radius: 14px; padding: 1.8rem; cursor: pointer;
+    transition: border-color 0.3s, transform 0.3s;
+  }
+  .scenario-card:hover { border-color: rgba(201,150,42,0.4); transform: translateY(-4px); }
+  .sc-num {
+    font-family: 'JetBrains Mono', monospace; font-size: 0.7rem;
+    color: var(--gold); letter-spacing: 0.1em; margin-bottom: 0.6rem;
+  }
+  .scenario-card h3 { font-size: 1rem; font-weight: 600; margin-bottom: 0.8rem; }
+  .cause-list { list-style: none; margin-bottom: 1rem; }
+  .cause-list li {
+    font-size: 0.82rem; color: var(--gray); padding: 4px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.05); display: flex; align-items: center; gap: 8px;
+  }
+  .cause-list li::before { content: '•'; color: var(--red-soft); font-size: 1rem; }
+  .resolution {
+    background: rgba(62,207,142,0.08); border: 1px solid rgba(62,207,142,0.2);
+    border-radius: 8px; padding: 0.8rem; font-size: 0.8rem; color: var(--green-soft);
+    display: none;
+  }
+  .scenario-card.open .resolution { display: block; }
+  .sc-toggle {
+    font-size: 0.72rem; color: var(--gold); font-weight: 600; margin-top: 0.8rem;
+    letter-spacing: 0.06em;
+  }
+
+  /* ── INTERVIEW Q&A ── */
+  .qa-section { background: var(--navy); }
+  .qa-list { margin-top: 3rem; display: flex; flex-direction: column; gap: 1rem; }
+  .qa-item {
+    border: 1px solid var(--card-border); border-radius: 12px;
+    overflow: hidden; cursor: pointer;
+    transition: border-color 0.3s;
+  }
+  .qa-item:hover { border-color: rgba(201,150,42,0.4); }
+  .qa-q {
+    padding: 1.2rem 1.6rem; display: flex; align-items: center; justify-content: space-between;
+    font-weight: 600; font-size: 0.95rem; background: rgba(255,255,255,0.03);
+  }
+  .qa-q span.q-badge {
+    font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; color: var(--gold);
+    background: rgba(201,150,42,0.12); padding: 3px 10px; border-radius: 10px;
+    flex-shrink: 0; margin-right: 1rem;
+  }
+  .qa-arrow { color: var(--gold); font-size: 1rem; transition: transform 0.3s; flex-shrink: 0; }
+  .qa-item.open .qa-arrow { transform: rotate(180deg); }
+  .qa-a {
+    display: none; padding: 1.2rem 1.6rem;
+    font-size: 0.88rem; color: var(--gray); line-height: 1.75;
+    border-top: 1px solid rgba(255,255,255,0.05);
+  }
+  .qa-item.open .qa-a { display: block; }
+
+  /* ── KEYWORDS ── */
+  .keywords-section { background: var(--navy-mid); }
+  .keyword-cloud {
+    margin-top: 2.5rem; display: flex; flex-wrap: wrap; gap: 10px;
+  }
+  .keyword {
+    padding: 7px 18px; border-radius: 24px; font-size: 0.82rem; font-weight: 500;
+    border: 1px solid; cursor: default;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .keyword:hover {
+    transform: scale(1.08);
+    box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+  }
+  .keyword.k1 { border-color: rgba(201,150,42,0.4); color: var(--gold-light); background: rgba(201,150,42,0.08); }
+  .keyword.k2 { border-color: rgba(0,180,216,0.35); color: var(--teal); background: rgba(0,180,216,0.08); }
+  .keyword.k3 { border-color: rgba(62,207,142,0.35); color: var(--green-soft); background: rgba(62,207,142,0.08); }
+  .keyword.k4 { border-color: rgba(224,92,92,0.35); color: var(--red-soft); background: rgba(224,92,92,0.08); }
+
+  /* ── FINAL SUMMARY ── */
+  .summary-section {
+    background: linear-gradient(135deg, var(--navy-light) 0%, var(--navy) 100%);
+    border-top: 1px solid var(--card-border);
+    text-align: center;
+  }
+  .summary-quote {
+    max-width: 860px; margin: 2rem auto 0;
+    font-size: 1.06rem; line-height: 1.85; color: var(--gray);
+    padding: 2.4rem; background: rgba(255,255,255,0.04);
+    border: 1px solid var(--card-border); border-radius: 18px;
+    position: relative;
+  }
+  .summary-quote::before {
+    content: '"'; font-family: 'Playfair Display', serif;
+    font-size: 5rem; color: var(--gold); opacity: 0.2;
+    position: absolute; top: -1rem; left: 1.5rem; line-height: 1;
+  }
+  .summary-quote strong { color: var(--gold-light); }
+
+  /* ── PROGRESS BAR ── */
+  .progress-bar {
+    position: fixed; top: 62px; left: 0; right: 0; height: 3px;
+    background: rgba(255,255,255,0.06); z-index: 99;
+  }
+  .progress-fill {
+    height: 100%; width: 0%;
+    background: linear-gradient(90deg, var(--gold), var(--gold-light), var(--teal));
+    transition: width 0.15s linear;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    text-align: center; padding: 2.5rem;
+    border-top: 1px solid rgba(255,255,255,0.06);
+    font-size: 0.78rem; color: var(--gray); letter-spacing: 0.05em;
+  }
+  footer span { color: var(--gold); }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes cardIn { to { opacity: 1; transform: translateY(0); } }
+  @keyframes slideRight { from { opacity: 0; transform: translateX(-20px); } to { opacity: 1; transform: translateX(0); } }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
+  @keyframes bounce {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(6px); }
+  }
+
+  /* Stagger cards */
+  .overview-card:nth-child(1) { animation-delay: 0.05s; }
+  .overview-card:nth-child(2) { animation-delay: 0.12s; }
+  .overview-card:nth-child(3) { animation-delay: 0.19s; }
+  .overview-card:nth-child(4) { animation-delay: 0.26s; }
+  .overview-card:nth-child(5) { animation-delay: 0.33s; }
+  .overview-card:nth-child(6) { animation-delay: 0.40s; }
+  .overview-card:nth-child(7) { animation-delay: 0.47s; }
+  .overview-card:nth-child(8) { animation-delay: 0.54s; }
+
+  @media (max-width: 768px) {
+    .comparison-grid, .scenario-grid { grid-template-columns: 1fr; }
+    .nav-links { display: none; }
+    .lifecycle-track::before { left: 32px; }
+    .lc-dot { width: 64px; height: 64px; font-size: 1.2rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- PROGRESS BAR -->
+<div class="progress-bar"><div class="progress-fill" id="progress"></div></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">Oracle GL · Day 10</div>
+  <ul class="nav-links">
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#flow">Flow</a></li>
+    <li><a href="#control">Controls</a></li>
+    <li><a href="#lifecycle">Encumbrance</a></li>
+    <li><a href="#reconciliation">Reconciliation</a></li>
+    <li><a href="#scenarios">Scenarios</a></li>
+    <li><a href="#interview">Interview</a></li>
+  </ul>
+  <div class="nav-badge">DAY 10</div>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="top">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-content">
+    <div class="hero-eyebrow">
+      <span class="dot"></span>
+      Oracle Financials Cloud · Session 10
+    </div>
+    <h1>Budgetary Control,<br>Encumbrance &amp; <em>Financial</em><br>Controls Master Guide</h1>
+    <p class="hero-sub">A complete deep-dive into funds checking, encumbrance lifecycle, GL reconciliation, and audit-readiness frameworks for Oracle Financials Cloud implementations.</p>
+    <div class="hero-tags">
+      <span class="hero-tag">Budgetary Control</span>
+      <span class="hero-tag">Funds Check</span>
+      <span class="hero-tag">Encumbrance Accounting</span>
+      <span class="hero-tag">GL Reconciliation</span>
+      <span class="hero-tag">Audit Readiness</span>
+      <span class="hero-tag">Production Support</span>
+    </div>
+    <div class="hero-scroll">
+      Scroll to explore
+      <div class="scroll-arrow">↓</div>
+    </div>
+  </div>
+</section>
+
+<!-- OVERVIEW -->
+<section id="overview">
+  <div class="container">
+    <div class="section-label">Session Scope</div>
+    <div class="divider"></div>
+    <h2 class="section-title">What We Cover Today</h2>
+    <p class="section-desc">17 key topics across budgetary control, encumbrance lifecycle, reconciliation, and financial controls — structured for functional and interview mastery.</p>
+    <div class="overview-grid">
+      <div class="overview-card">
+        <div class="card-icon">🛡️</div>
+        <div class="card-num">01</div>
+        <div class="card-title">Budgetary Control</div>
+        <div class="card-desc">Mechanism to control spending and prevent overspending against approved budgets.</div>
+      </div>
+      <div class="overview-card">
+        <div class="card-icon">✅</div>
+        <div class="card-num">02</div>
+        <div class="card-title">Funds Checking</div>
+        <div class="card-desc">Validation of budget availability before transaction approval or accounting.</div>
+      </div>
+      <div class="overview-card">
+        <div class="card-icon">⚖️</div>
+        <div class="card-num">03</div>
+        <div class="card-title">Advisory vs Absolute</div>
+        <div class="card-desc">Two control levels — warning-only vs hard block on budget overspend.</div>
+      </div>
+      <div class="overview-card">
+        <div class="card-icon">📊</div>
+        <div class="card-num">04</div>
+        <div class="card-title">Budget Levels</div>
+        <div class="card-desc">Control applied at account, cost center, project, department, fund, or ledger level.</div>
+      </div>
+      <div class="overview-card">
+        <div class="card-icon">🔗</div>
+        <div class="card-num">05</div>
+        <div class="card-title">Encumbrance Accounting</div>
+        <div class="card-desc">Tracks future financial commitments before actual expenditure occurs.</div>
+      </div>
+      <div class="overview-card">
+        <div class="card-icon">🔄</div>
+        <div class="card-num">06</div>
+        <div class="card-title">Commitment → Obligation → Expenditure</div>
+        <div class="card-desc">Full procurement lifecycle from requisition through invoice payment.</div>
+      </div>
+      <div class="overview-card">
+        <div class="card-icon">🔍</div>
+        <div class="card-num">07</div>
+        <div class="card-title">GL Reconciliation</div>
+        <div class="card-desc">Verify GL balances match subledger data for AP, AR, Fixed Assets, and Payroll.</div>
+      </div>
+      <div class="overview-card">
+        <div class="card-icon">📋</div>
+        <div class="card-num">08</div>
+        <div class="card-title">Reconciliation Compliance</div>
+        <div class="card-desc">Oracle module for automated sign-offs, workflows, approvals, and audit trails.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FULL FLOW -->
+<section class="flow-section" id="flow">
+  <div class="container">
+    <div class="section-label">End-to-End Process</div>
+    <div class="divider"></div>
+    <h2 class="section-title">Complete Financial Control Flow</h2>
+    <p class="section-desc">From approved budget to final financial reporting — every stage and checkpoint.</p>
+    <div class="flow-container" id="flowContainer">
+      <div class="flow-step"><div class="flow-bubble">💰</div><div class="flow-label">Budget Approved</div></div>
+      <div class="flow-arrow">›</div>
+      <div class="flow-step"><div class="flow-bubble">🔎</div><div class="flow-label">Funds Check</div></div>
+      <div class="flow-arrow">›</div>
+      <div class="flow-step"><div class="flow-bubble">📝</div><div class="flow-label">Requisition</div></div>
+      <div class="flow-arrow">›</div>
+      <div class="flow-step"><div class="flow-bubble">🤝</div><div class="flow-label">Commitment</div></div>
+      <div class="flow-arrow">›</div>
+      <div class="flow-step"><div class="flow-bubble">📄</div><div class="flow-label">Purchase Order</div></div>
+      <div class="flow-arrow">›</div>
+      <div class="flow-step"><div class="flow-bubble">⚖️</div><div class="flow-label">Obligation</div></div>
+      <div class="flow-arrow">›</div>
+      <div class="flow-step"><div class="flow-bubble">🧾</div><div class="flow-label">Invoice</div></div>
+      <div class="flow-arrow">›</div>
+      <div class="flow-step"><div class="flow-bubble">💸</div><div class="flow-label">Expenditure</div></div>
+      <div class="flow-arrow">›</div>
+      <div class="flow-step"><div class="flow-bubble">📖</div><div class="flow-label">GL Posting</div></div>
+      <div class="flow-arrow">›</div>
+      <div class="flow-step"><div class="flow-bubble">🔄</div><div class="flow-label">Reconciliation</div></div>
+      <div class="flow-arrow">›</div>
+      <div class="flow-step"><div class="flow-bubble">📊</div><div class="flow-label">Financial Report</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ADVISORY VS ABSOLUTE -->
+<section id="control">
+  <div class="container">
+    <div class="section-label">Control Levels</div>
+    <div class="divider"></div>
+    <h2 class="section-title">Advisory vs Absolute Control</h2>
+    <p class="section-desc">Understanding when to apply each control level is critical for Oracle Financials Cloud implementations.</p>
+    <div class="comparison-grid">
+      <div class="compare-card advisory">
+        <span class="compare-badge">Advisory Control</span>
+        <h3>Warning Mode</h3>
+        <p>System issues a warning when the budget is exceeded, but the transaction is permitted to continue. Ideal for flexible environments where temporary overruns are acceptable.</p>
+        <ul class="compare-features">
+          <li>Warning displayed on screen</li>
+          <li>Transaction allowed to proceed</li>
+          <li>High operational flexibility</li>
+          <li>Used in commercial organizations</li>
+          <li>Management override supported</li>
+        </ul>
+        <div class="compare-example">
+          <div><span class="ex-label">Budget Available:</span> ₹1,00,000</div>
+          <div><span class="ex-label">Transaction:</span> ₹1,20,000</div>
+          <div><span class="ex-label">System Response:</span> ⚠ Warning shown</div>
+          <div><span class="ex-label">Outcome:</span> Transaction proceeds</div>
+        </div>
+      </div>
+      <div class="compare-card absolute">
+        <span class="compare-badge">Absolute Control</span>
+        <h3>Block Mode</h3>
+        <p>System strictly blocks any transaction exceeding available budget. Mandated for government, public sector, and legally governed budgets where overspend violates regulations.</p>
+        <ul class="compare-features">
+          <li>Transaction rejected outright</li>
+          <li>No override permitted</li>
+          <li>Strict compliance enforced</li>
+          <li>Used in government &amp; public sector</li>
+          <li>Audit-proof financial discipline</li>
+        </ul>
+        <div class="compare-example">
+          <div><span class="ex-label">Budget Available:</span> ₹1,00,000</div>
+          <div><span class="ex-label">Transaction:</span> ₹1,20,000</div>
+          <div><span class="ex-label">System Response:</span> 🚫 Transaction blocked</div>
+          <div><span class="ex-label">Outcome:</span> Transaction rejected</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ENCUMBRANCE LIFECYCLE -->
+<section class="lifecycle-section" id="lifecycle">
+  <div class="container">
+    <div class="section-label">Encumbrance Accounting</div>
+    <div class="divider"></div>
+    <h2 class="section-title">The Encumbrance Lifecycle</h2>
+    <p class="section-desc">Encumbrance tracks future financial commitments before actual expenditure, enabling spending transparency and budget forecasting.</p>
+    <div class="lifecycle-track" id="lifecycleTrack">
+      <div class="lifecycle-item lc-commitment">
+        <div class="lc-dot">📝</div>
+        <div class="lc-content">
+          <div class="lc-stage">Stage 01 · Commitment</div>
+          <h3>Purchase Requisition</h3>
+          <p>A department raises a purchase requisition expressing intent to spend. Funds are immediately reserved in the budget. The organization cannot use these earmarked funds for other purposes.</p>
+          <span class="lc-amount">₹10,00,000 reserved</span>
+        </div>
+      </div>
+      <div class="lifecycle-item lc-obligation">
+        <div class="lc-dot">📄</div>
+        <div class="lc-content">
+          <div class="lc-stage">Stage 02 · Obligation</div>
+          <h3>Purchase Order</h3>
+          <p>A Purchase Order is issued, creating a legal obligation with the vendor. The encumbrance converts from a commitment to an obligation — the organization is now contractually bound.</p>
+          <span class="lc-amount">₹10,00,000 obligated</span>
+        </div>
+      </div>
+      <div class="lifecycle-item lc-expenditure">
+        <div class="lc-dot">💸</div>
+        <div class="lc-content">
+          <div class="lc-stage">Stage 03 · Expenditure</div>
+          <h3>Invoice &amp; Payment</h3>
+          <p>The vendor invoice is received and payment is made. The encumbrance is liquidated and actual expenditure is recorded in the GL. Any underspend is released back to the budget.</p>
+          <span class="lc-amount">₹9,50,000 spent · ₹50,000 released</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- RECONCILIATION -->
+<section class="recon-section" id="reconciliation">
+  <div class="container">
+    <div class="section-label">Financial Controls</div>
+    <div class="divider"></div>
+    <h2 class="section-title">GL vs Subledger Reconciliation</h2>
+    <p class="section-desc">Ensuring subledger balances match the General Ledger is a critical internal control and audit requirement.</p>
+    <div class="recon-grid">
+      <div class="recon-card ap">
+        <div class="recon-icon">🏦</div>
+        <h3>Payables (AP)</h3>
+        <ul>
+          <li>Supplier liability balances</li>
+          <li>Invoice accounting</li>
+          <li>Transfer to GL</li>
+          <li>Posted GL balances</li>
+        </ul>
+      </div>
+      <div class="recon-card ar">
+        <div class="recon-icon">📥</div>
+        <h3>Receivables (AR)</h3>
+        <ul>
+          <li>Customer balances</li>
+          <li>Revenue accounting</li>
+          <li>Receipt accounting</li>
+          <li>Outstanding receivables</li>
+        </ul>
+      </div>
+      <div class="recon-card fa">
+        <div class="recon-icon">🏗️</div>
+        <h3>Fixed Assets (FA)</h3>
+        <ul>
+          <li>Asset cost balances</li>
+          <li>Depreciation balances</li>
+          <li>Asset clearing accounts</li>
+          <li>Retirement accounting</li>
+        </ul>
+      </div>
+      <div class="recon-card py">
+        <div class="recon-icon">💼</div>
+        <h3>Payroll</h3>
+        <ul>
+          <li>Salary expense entries</li>
+          <li>Liability balances</li>
+          <li>Payroll transfer journals</li>
+          <li>Tax liability reconciliation</li>
+        </ul>
+      </div>
+    </div>
+    <!-- Mismatch causes -->
+    <div style="margin-top:2.5rem; padding:2rem; background:rgba(224,92,92,0.06); border:1px solid rgba(224,92,92,0.2); border-radius:14px;">
+      <div style="font-size:0.78rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--red-soft);font-weight:700;margin-bottom:0.8rem;">Common Causes of GL vs AP Mismatch</div>
+      <div style="display:flex;flex-wrap:wrap;gap:0.6rem;">
+        <span style="background:rgba(224,92,92,0.1);border:1px solid rgba(224,92,92,0.2);border-radius:8px;padding:5px 14px;font-size:0.8rem;color:#f0a0a0;">Untransferred Journals</span>
+        <span style="background:rgba(224,92,92,0.1);border:1px solid rgba(224,92,92,0.2);border-radius:8px;padding:5px 14px;font-size:0.8rem;color:#f0a0a0;">Unposted Journals</span>
+        <span style="background:rgba(224,92,92,0.1);border:1px solid rgba(224,92,92,0.2);border-radius:8px;padding:5px 14px;font-size:0.8rem;color:#f0a0a0;">Manual GL Entries</span>
+        <span style="background:rgba(224,92,92,0.1);border:1px solid rgba(224,92,92,0.2);border-radius:8px;padding:5px 14px;font-size:0.8rem;color:#f0a0a0;">Timing Differences</span>
+        <span style="background:rgba(224,92,92,0.1);border:1px solid rgba(224,92,92,0.2);border-radius:8px;padding:5px 14px;font-size:0.8rem;color:#f0a0a0;">Currency Differences</span>
+        <span style="background:rgba(224,92,92,0.1);border:1px solid rgba(224,92,92,0.2);border-radius:8px;padding:5px 14px;font-size:0.8rem;color:#f0a0a0;">Incorrect Account Mapping</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRODUCTION SCENARIOS -->
+<section id="scenarios">
+  <div class="container">
+    <div class="section-label">Production Support</div>
+    <div class="divider"></div>
+    <h2 class="section-title">Real-World Scenarios</h2>
+    <p class="section-desc">Click any scenario to reveal causes and resolution steps — essential for production support interviews.</p>
+    <div class="scenario-grid">
+      <div class="scenario-card" onclick="toggleScenario(this)">
+        <div class="sc-num">SCENARIO · 01</div>
+        <h3>Funds Check Failure</h3>
+        <ul class="cause-list">
+          <li>Insufficient budget balance</li>
+          <li>Wrong budget period selected</li>
+          <li>Incorrect control budget</li>
+          <li>Budget not published</li>
+        </ul>
+        <div class="resolution">
+          <strong>Resolution Steps:</strong><br>
+          1. Verify budget availability in Budget Inquiry<br>
+          2. Confirm control budget setup and period status<br>
+          3. Check account segment mapping<br>
+          4. Publish budget if draft status
+        </div>
+        <div class="sc-toggle">Click to see resolution ▾</div>
+      </div>
+      <div class="scenario-card" onclick="toggleScenario(this)">
+        <div class="sc-num">SCENARIO · 02</div>
+        <h3>Transaction Allowed Despite Overspend</h3>
+        <ul class="cause-list">
+          <li>Advisory control enabled (not Absolute)</li>
+          <li>Budget control not activated</li>
+          <li>Wrong control level configured</li>
+        </ul>
+        <div class="resolution">
+          <strong>Resolution Steps:</strong><br>
+          1. Review budgetary control setup in Configuration<br>
+          2. Switch control level from Advisory to Absolute<br>
+          3. Validate control budget assignment<br>
+          4. Re-test with a new transaction
+        </div>
+        <div class="sc-toggle">Click to see resolution ▾</div>
+      </div>
+      <div class="scenario-card" onclick="toggleScenario(this)">
+        <div class="sc-num">SCENARIO · 03</div>
+        <h3>Encumbrance Balance Incorrect</h3>
+        <ul class="cause-list">
+          <li>Requisition cancelled incorrectly</li>
+          <li>PO not properly liquidated</li>
+          <li>Invoice amount mismatch vs PO</li>
+          <li>Budget release failure</li>
+        </ul>
+        <div class="resolution">
+          <strong>Resolution Steps:</strong><br>
+          1. Run Encumbrance Balances report<br>
+          2. Trace Req → PO → Invoice chain<br>
+          3. Check PO liquidation accounting<br>
+          4. Manually release encumbrance if needed
+        </div>
+        <div class="sc-toggle">Click to see resolution ▾</div>
+      </div>
+      <div class="scenario-card" onclick="toggleScenario(this)">
+        <div class="sc-num">SCENARIO · 04</div>
+        <h3>AP to GL Reconciliation Failure</h3>
+        <ul class="cause-list">
+          <li>Journals not transferred from AP</li>
+          <li>Journals not posted in GL</li>
+          <li>Manual GL adjustment made</li>
+          <li>Period-end timing difference</li>
+        </ul>
+        <div class="resolution">
+          <strong>Resolution Steps:</strong><br>
+          1. Run AP Transfer to GL process<br>
+          2. Post all pending journal batches<br>
+          3. Review manual GL entries for errors<br>
+          4. Run Payables to Ledger Reconciliation report
+        </div>
+        <div class="sc-toggle">Click to see resolution ▾</div>
+      </div>
+      <div class="scenario-card" onclick="toggleScenario(this)">
+        <div class="sc-num">SCENARIO · 05</div>
+        <h3>Reconciliation Not Signed Off</h3>
+        <ul class="cause-list">
+          <li>Pending approvals in workflow</li>
+          <li>Missing supporting documents</li>
+          <li>Unresolved reconciliation exceptions</li>
+        </ul>
+        <div class="resolution">
+          <strong>Resolution Steps:</strong><br>
+          1. Review pending approvals in Compliance module<br>
+          2. Attach required supporting documentation<br>
+          3. Resolve or explain open exceptions<br>
+          4. Re-submit for approver sign-off
+        </div>
+        <div class="sc-toggle">Click to see resolution ▾</div>
+      </div>
+      <div class="scenario-card" onclick="toggleScenario(this)">
+        <div class="sc-num">SCENARIO · 06</div>
+        <h3>Budget Available But Check Fails</h3>
+        <ul class="cause-list">
+          <li>Control budget not correctly mapped</li>
+          <li>Account segments mismatch</li>
+          <li>Budget entered in wrong currency</li>
+        </ul>
+        <div class="resolution">
+          <strong>Resolution Steps:</strong><br>
+          1. Compare control budget COA segments<br>
+          2. Validate ledger currency settings<br>
+          3. Review budget upload template mapping<br>
+          4. Correct and republish budget amounts
+        </div>
+        <div class="sc-toggle">Click to see resolution ▾</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- INTERVIEW Q&A -->
+<section class="qa-section" id="interview">
+  <div class="container">
+    <div class="section-label">Interview Preparation</div>
+    <div class="divider"></div>
+    <h2 class="section-title">Key Interview Questions</h2>
+    <p class="section-desc">Click each question to reveal the model answer — structured for functional consultant interviews.</p>
+    <div class="qa-list">
+      <div class="qa-item" onclick="toggleQA(this)">
+        <div class="qa-q"><span><span class="q-badge">Q 01</span>What is Budgetary Control in Oracle Financials Cloud?</span><span class="qa-arrow">▾</span></div>
+        <div class="qa-a">Budgetary Control in Oracle Financials Cloud is a mechanism used to validate spending against approved budgets before transactions are approved or accounted. It prevents overspending by running a funds check at key procurement and financial transaction stages. Organizations such as government bodies, universities, NGOs, and project-based institutions implement it to enforce financial discipline and regulatory compliance.</div>
+      </div>
+      <div class="qa-item" onclick="toggleQA(this)">
+        <div class="qa-q"><span><span class="q-badge">Q 02</span>What is the difference between Advisory and Absolute Control?</span><span class="qa-arrow">▾</span></div>
+        <div class="qa-a">Advisory Control allows transactions to proceed even when the budget is exceeded — the system displays a warning but does not block the entry. It is used in environments where temporary flexibility is acceptable. Absolute Control strictly blocks any transaction that would exceed available budget funds. No override is possible. It is used in government and public sector organizations where overspending violates legal or regulatory requirements.</div>
+      </div>
+      <div class="qa-item" onclick="toggleQA(this)">
+        <div class="qa-q"><span><span class="q-badge">Q 03</span>Explain Encumbrance Accounting and its lifecycle.</span><span class="qa-arrow">▾</span></div>
+        <div class="qa-a">Encumbrance Accounting tracks future financial commitments before actual expenditure occurs, providing spending transparency. The lifecycle follows three stages: (1) Commitment — when a Purchase Requisition is raised, funds are reserved; (2) Obligation — when a Purchase Order is issued, a legal commitment with the vendor is created; (3) Expenditure — when the vendor invoice is paid, actual expense is recorded and the encumbrance is liquidated. Any difference between PO and invoice amounts is released back to the budget.</div>
+      </div>
+      <div class="qa-item" onclick="toggleQA(this)">
+        <div class="qa-q"><span><span class="q-badge">Q 04</span>Why is Encumbrance Accounting important?</span><span class="qa-arrow">▾</span></div>
+        <div class="qa-a">Without encumbrance accounting, organizations may overcommit their budgets because future liabilities are invisible until the invoice arrives. Encumbrance provides: (1) Budget transparency — showing reserved, obligated, and available amounts; (2) Spending visibility — finance can monitor actual vs committed spend in real time; (3) Future liability tracking — obligations are visible before the invoice stage; (4) Better budget forecasting — finance can predict end-of-period budget consumption.</div>
+      </div>
+      <div class="qa-item" onclick="toggleQA(this)">
+        <div class="qa-q"><span><span class="q-badge">Q 05</span>Why is GL to Subledger reconciliation important?</span><span class="qa-arrow">▾</span></div>
+        <div class="qa-a">Reconciliation ensures that GL balances accurately reflect the underlying subledger transactions (AP, AR, Fixed Assets, Payroll). If balances mismatch, financial statements become unreliable, audit findings are raised, and incorrect figures may be reported to management or regulators. It is a critical financial control that detects missing accounting, duplicate entries, posting failures, manual override errors, and potential fraud before financial statements are finalized.</div>
+      </div>
+      <div class="qa-item" onclick="toggleQA(this)">
+        <div class="qa-q"><span><span class="q-badge">Q 06</span>What causes a GL and AP subledger mismatch?</span><span class="qa-arrow">▾</span></div>
+        <div class="qa-a">Common causes include: (1) Journals not transferred from AP to GL — the Transfer to GL process may not have been run; (2) Journals transferred but not posted in GL; (3) Manual journal entries made directly in GL without corresponding subledger entries; (4) Timing differences — transactions in different accounting periods; (5) Currency conversion differences; (6) Incorrect account code combination mapping in AP setup.</div>
+      </div>
+      <div class="qa-item" onclick="toggleQA(this)">
+        <div class="qa-q"><span><span class="q-badge">Q 07</span>What is the Account Reconciliation Compliance module?</span><span class="qa-arrow">▾</span></div>
+        <div class="qa-a">Oracle Account Reconciliation Compliance is a module that automates and manages the reconciliation sign-off process. Key features include: workflow-based approvals with defined preparer and approver roles; certification tracking to ensure all accounts are reconciled on time; dashboard monitoring showing reconciliation status across all accounts; aging analysis for overdue reconciliations; and exception management for unresolved items. It ensures internal controls, audit compliance, and financial governance are maintained.</div>
+      </div>
+      <div class="qa-item" onclick="toggleQA(this)">
+        <div class="qa-q"><span><span class="q-badge">Q 08</span>Why would a government organization use Absolute budgetary control?</span><span class="qa-arrow">▾</span></div>
+        <div class="qa-a">Government organizations operate under legally approved budgets — expenditure beyond the approved amount may violate constitutional provisions, financial regulations, or public accountability laws. Unlike commercial organizations that can seek additional funding flexibly, public sector entities must remain strictly within appropriated budgets. Absolute control enforces this by technically preventing any transaction that would result in an overspend, ensuring compliance and protecting public funds.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- KEYWORDS -->
+<section class="keywords-section" id="keywords">
+  <div class="container">
+    <div class="section-label">Key Terminology</div>
+    <div class="divider"></div>
+    <h2 class="section-title">Important Keywords</h2>
+    <p class="section-desc">Master these terms for both functional understanding and interview confidence.</p>
+    <div class="keyword-cloud">
+      <span class="keyword k1">Budgetary Control</span>
+      <span class="keyword k2">Funds Check</span>
+      <span class="keyword k1">Advisory Control</span>
+      <span class="keyword k4">Absolute Control</span>
+      <span class="keyword k3">Encumbrance</span>
+      <span class="keyword k2">Commitment</span>
+      <span class="keyword k1">Obligation</span>
+      <span class="keyword k3">Expenditure</span>
+      <span class="keyword k2">GL Reconciliation</span>
+      <span class="keyword k1">AP Reconciliation</span>
+      <span class="keyword k3">AR Reconciliation</span>
+      <span class="keyword k2">Fixed Asset Reconciliation</span>
+      <span class="keyword k1">Account Reconciliation Compliance</span>
+      <span class="keyword k4">Budget Validation</span>
+      <span class="keyword k3">Financial Controls</span>
+      <span class="keyword k2">Audit Readiness</span>
+      <span class="keyword k1">Budget Levels</span>
+      <span class="keyword k4">Funds Check Failure</span>
+      <span class="keyword k3">PO Liquidation</span>
+      <span class="keyword k2">Subledger Transfer</span>
+      <span class="keyword k1">Encumbrance Liquidation</span>
+      <span class="keyword k4">Control Budget</span>
+    </div>
+  </div>
+</section>
+
+<!-- FINAL SUMMARY -->
+<section class="summary-section" id="summary">
+  <div class="container">
+    <div class="section-label">Final Summary</div>
+    <div class="divider" style="margin-inline:auto;"></div>
+    <h2 class="section-title" style="text-align:center;">Master Answer</h2>
+    <div class="summary-quote">
+      <strong>Budgetary Control</strong> in Oracle Financials Cloud is used to validate spending against approved budgets before transactions are approved or accounted. Organizations such as <strong>government bodies and project-based institutions</strong> use it to prevent overspending and enforce financial discipline.
+      <br><br>
+      Oracle supports <strong>Advisory and Absolute</strong> control levels — Advisory provides warnings while Absolute blocks transactions when funds are insufficient.
+      <br><br>
+      <strong>Encumbrance Accounting</strong> further improves budget transparency by tracking commitments, obligations, and expenditures throughout the procurement lifecycle — from Purchase Requisition through to invoice payment.
+      <br><br>
+      Financial controls are strengthened through <strong>reconciliation processes</strong> between GL and subledgers such as AP, AR, and Fixed Assets. The <strong>Account Reconciliation Compliance</strong> module automates reconciliation sign-offs and maintains audit compliance at an organizational scale.
+    </div>
+  </div>
+</section>
+
+<footer>
+  Oracle Financials Cloud · GL Day 10 · <span>Budgetary Control, Encumbrance &amp; Financial Controls</span> · Master Presentation
+</footer>
+
+<script>
+  // Progress bar
+  window.addEventListener('scroll', () => {
+    const scrollTop = document.documentElement.scrollTop;
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    document.getElementById('progress').style.width = (scrollTop / docHeight * 100) + '%';
+  });
+
+  // Intersection observer for lifecycle items and flow steps
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => entry.target.classList.add('visible'), 100);
+      }
+    });
+  }, { threshold: 0.2 });
+
+  document.querySelectorAll('.lifecycle-item').forEach((el, i) => {
+    setTimeout(() => observer.observe(el), i * 120);
+  });
+
+  // Flow steps
+  const flowObs = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const steps = entry.target.querySelectorAll('.flow-step');
+        steps.forEach((s, i) => {
+          setTimeout(() => s.classList.add('visible'), i * 90);
+        });
+      }
+    });
+  }, { threshold: 0.1 });
+  const fc = document.getElementById('flowContainer');
+  if (fc) flowObs.observe(fc);
+
+  // Toggle scenario cards
+  function toggleScenario(card) {
+    card.classList.toggle('open');
+    const toggle = card.querySelector('.sc-toggle');
+    toggle.textContent = card.classList.contains('open') ? 'Click to collapse ▴' : 'Click to see resolution ▾';
+  }
+
+  // Toggle Q&A
+  function toggleQA(item) {
+    const isOpen = item.classList.contains('open');
+    document.querySelectorAll('.qa-item').forEach(i => i.classList.remove('open'));
+    if (!isOpen) item.classList.add('open');
+  }
+
+  // Smooth scroll for nav
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', e => {
+      e.preventDefault();
+      const target = document.querySelector(a.getAttribute('href'));
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
+</script>
+</body>
+</html>

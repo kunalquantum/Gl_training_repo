@@ -1,0 +1,1612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Oracle GL Day 9 – Financial Reporting Master Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --bg2: #0f1628;
+    --surface: #151d35;
+    --surface2: #1c2642;
+    --border: #263052;
+    --accent: #f0a500;
+    --accent2: #3b82f6;
+    --accent3: #10b981;
+    --accent4: #f43f5e;
+    --text: #e8eaf6;
+    --text-muted: #8891b5;
+    --text-dim: #4a5580;
+    --gold: #f0a500;
+    --blue: #3b82f6;
+    --green: #10b981;
+    --red: #f43f5e;
+    --purple: #a855f7;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'IBM Plex Sans', sans-serif;
+    overflow: hidden;
+    height: 100vh;
+    width: 100vw;
+    user-select: none;
+  }
+
+  /* ── GRID BACKGROUND ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(59,130,246,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(59,130,246,0.04) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── SIDEBAR NAV ── */
+  #sidebar {
+    position: fixed;
+    left: 0; top: 0; bottom: 0;
+    width: 220px;
+    background: var(--bg2);
+    border-right: 1px solid var(--border);
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    padding: 24px 0 16px;
+    transition: transform 0.3s ease;
+  }
+
+  #sidebar-logo {
+    padding: 0 20px 20px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 12px;
+  }
+
+  #sidebar-logo .oracle-tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: var(--accent);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  #sidebar-logo h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.2;
+  }
+
+  #sidebar-logo h2 span { color: var(--accent); }
+
+  .nav-section-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 2px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    padding: 8px 20px 4px;
+  }
+
+  .nav-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 20px;
+    cursor: pointer;
+    border: none;
+    background: none;
+    color: var(--text-muted);
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 12px;
+    text-align: left;
+    width: 100%;
+    transition: all 0.2s;
+    border-left: 2px solid transparent;
+  }
+
+  .nav-btn:hover { color: var(--text); background: rgba(59,130,246,0.06); }
+  .nav-btn.active { color: var(--accent); border-left-color: var(--accent); background: rgba(240,165,0,0.06); }
+
+  .nav-btn .nav-num {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: var(--text-dim);
+    min-width: 20px;
+  }
+  .nav-btn.active .nav-num { color: var(--accent); }
+
+  /* ── MAIN CONTENT ── */
+  #main {
+    margin-left: 220px;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ── TOPBAR ── */
+  #topbar {
+    height: 52px;
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 32px;
+    flex-shrink: 0;
+  }
+
+  #progress-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 1;
+  }
+
+  #progress-bar-bg {
+    flex: 1;
+    max-width: 300px;
+    height: 3px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  #progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--blue));
+    border-radius: 2px;
+    transition: width 0.4s ease;
+  }
+
+  #slide-counter {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  #nav-controls { display: flex; gap: 8px; }
+
+  .ctrl-btn {
+    padding: 6px 16px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-muted);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .ctrl-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .ctrl-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+  /* ── SLIDE VIEWPORT ── */
+  #slide-viewport {
+    flex: 1;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .slide {
+    position: absolute;
+    inset: 0;
+    padding: 40px 48px;
+    overflow-y: auto;
+    opacity: 0;
+    transform: translateX(40px);
+    transition: opacity 0.4s ease, transform 0.4s ease;
+    pointer-events: none;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
+
+  .slide.active {
+    opacity: 1;
+    transform: translateX(0);
+    pointer-events: all;
+  }
+
+  .slide.exit-left {
+    opacity: 0;
+    transform: translateX(-40px);
+  }
+
+  /* ── SLIDE COMPONENTS ── */
+  .slide-tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: var(--accent);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .slide-tag::before {
+    content: '';
+    width: 24px;
+    height: 1px;
+    background: var(--accent);
+    display: inline-block;
+  }
+
+  .slide h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(28px, 3.5vw, 48px);
+    font-weight: 900;
+    line-height: 1.1;
+    margin-bottom: 8px;
+    color: var(--text);
+  }
+
+  .slide h1 .highlight { color: var(--accent); }
+
+  .slide-subtitle {
+    color: var(--text-muted);
+    font-size: 14px;
+    margin-bottom: 32px;
+    font-weight: 300;
+  }
+
+  .slide h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    font-weight: 700;
+    margin: 24px 0 12px;
+    color: var(--text);
+  }
+
+  .slide h3 {
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--accent2);
+    margin: 16px 0 8px;
+  }
+
+  .slide p {
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--text-muted);
+    margin-bottom: 12px;
+  }
+
+  /* CARDS GRID */
+  .cards-grid {
+    display: grid;
+    gap: 16px;
+    margin: 16px 0;
+  }
+
+  .cards-grid.col-2 { grid-template-columns: 1fr 1fr; }
+  .cards-grid.col-3 { grid-template-columns: 1fr 1fr 1fr; }
+  .cards-grid.col-4 { grid-template-columns: 1fr 1fr 1fr 1fr; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+
+  .card:hover { border-color: var(--accent2); transform: translateY(-2px); }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 3px; height: 100%;
+    background: var(--card-accent, var(--accent));
+  }
+
+  .card-icon {
+    font-size: 24px;
+    margin-bottom: 10px;
+  }
+
+  .card h4 {
+    font-family: 'Playfair Display', serif;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+
+  .card p {
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--text-muted);
+    margin: 0;
+  }
+
+  /* TABLE */
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 12px;
+  }
+
+  .data-table th {
+    background: var(--surface2);
+    color: var(--accent);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 10px 14px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .data-table td {
+    padding: 10px 14px;
+    border-bottom: 1px solid rgba(38,48,82,0.5);
+    color: var(--text-muted);
+    vertical-align: top;
+  }
+
+  .data-table tr:last-child td { border-bottom: none; }
+  .data-table tr:hover td { background: rgba(59,130,246,0.04); }
+  .data-table td:first-child { color: var(--text); font-weight: 500; }
+
+  /* FORMULA BOX */
+  .formula-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 20px;
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    margin: 12px 0;
+  }
+
+  .formula-box .eq {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 16px;
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  /* FLOW DIAGRAM */
+  .flow-diagram {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    margin: 20px 0;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    flex-wrap: wrap;
+    row-gap: 10px;
+  }
+
+  .flow-node {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 14px;
+    font-size: 11px;
+    font-family: 'IBM Plex Mono', monospace;
+    color: var(--text);
+    white-space: nowrap;
+    position: relative;
+    transition: border-color 0.2s;
+  }
+
+  .flow-node:hover { border-color: var(--accent); color: var(--accent); }
+
+  .flow-node.highlighted {
+    background: rgba(240,165,0,0.1);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .flow-arrow {
+    font-size: 14px;
+    color: var(--text-dim);
+    padding: 0 4px;
+    flex-shrink: 0;
+  }
+
+  /* PILL TAGS */
+  .tags-wrap { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+
+  .tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    border: 1px solid;
+    letter-spacing: 0.5px;
+  }
+
+  .tag-gold { color: var(--gold); border-color: rgba(240,165,0,0.4); background: rgba(240,165,0,0.08); }
+  .tag-blue { color: var(--blue); border-color: rgba(59,130,246,0.4); background: rgba(59,130,246,0.08); }
+  .tag-green { color: var(--green); border-color: rgba(16,185,129,0.4); background: rgba(16,185,129,0.08); }
+  .tag-red { color: var(--red); border-color: rgba(244,63,94,0.4); background: rgba(244,63,94,0.08); }
+  .tag-purple { color: var(--purple); border-color: rgba(168,85,247,0.4); background: rgba(168,85,247,0.08); }
+
+  /* CALLOUT */
+  .callout {
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 14px 0;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+
+  .callout-icon { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+  .callout-text { font-size: 13px; line-height: 1.6; }
+  .callout-text strong { font-weight: 600; display: block; margin-bottom: 3px; }
+
+  .callout-gold { background: rgba(240,165,0,0.08); border: 1px solid rgba(240,165,0,0.25); }
+  .callout-gold .callout-text { color: #c9901a; }
+  .callout-gold .callout-text strong { color: var(--gold); }
+
+  .callout-blue { background: rgba(59,130,246,0.08); border: 1px solid rgba(59,130,246,0.25); }
+  .callout-blue .callout-text { color: #6ba3f5; }
+  .callout-blue .callout-text strong { color: var(--blue); }
+
+  .callout-green { background: rgba(16,185,129,0.08); border: 1px solid rgba(16,185,129,0.25); }
+  .callout-green .callout-text { color: #34c98e; }
+  .callout-green .callout-text strong { color: var(--green); }
+
+  /* LIST */
+  .styled-list { list-style: none; margin: 10px 0; }
+  .styled-list li {
+    font-size: 13px;
+    color: var(--text-muted);
+    padding: 5px 0 5px 22px;
+    position: relative;
+    line-height: 1.5;
+  }
+  .styled-list li::before {
+    content: '›';
+    position: absolute;
+    left: 0;
+    color: var(--accent);
+    font-size: 16px;
+    line-height: 1.3;
+  }
+
+  /* HERO SLIDE */
+  .hero-slide {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    height: 100%;
+  }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(240,165,0,0.1);
+    border: 1px solid rgba(240,165,0,0.3);
+    border-radius: 20px;
+    padding: 6px 14px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    margin-bottom: 24px;
+    width: fit-content;
+  }
+
+  .hero-badge::before { content: '●'; font-size: 8px; }
+
+  .hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(36px, 5vw, 68px);
+    font-weight: 900;
+    line-height: 1.0;
+    margin-bottom: 16px;
+  }
+
+  .hero-title .line2 { color: var(--accent); }
+
+  .hero-desc {
+    font-size: 15px;
+    color: var(--text-muted);
+    max-width: 600px;
+    line-height: 1.7;
+    margin-bottom: 32px;
+    font-weight: 300;
+  }
+
+  .scope-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    max-width: 700px;
+  }
+
+  .scope-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 10px 14px;
+    font-size: 12px;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: border-color 0.2s;
+  }
+
+  .scope-item:hover { border-color: var(--accent2); color: var(--text); }
+  .scope-item .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
+
+  /* INTERVIEW Q BOX */
+  .qa-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin: 14px 0;
+    overflow: hidden;
+  }
+
+  .qa-question {
+    background: var(--surface2);
+    padding: 12px 16px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: var(--accent);
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .qa-question:hover { background: rgba(240,165,0,0.08); }
+
+  .qa-answer {
+    padding: 12px 16px;
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.7;
+    display: none;
+  }
+
+  .qa-box.open .qa-answer { display: block; }
+  .qa-box.open .qa-chevron { transform: rotate(180deg); }
+
+  .qa-chevron { transition: transform 0.2s; color: var(--text-dim); }
+
+  /* DRILLDOWN VISUAL */
+  .drilldown-visual {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 16px 0;
+  }
+
+  .drill-level {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 16px;
+    background: var(--surface);
+    border-left: 3px solid var(--border);
+    border-radius: 0 6px 6px 0;
+    font-size: 12px;
+    transition: border-color 0.2s;
+    cursor: default;
+  }
+
+  .drill-level:hover { border-left-color: var(--accent); }
+  .drill-level .dl-num {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: var(--text-dim);
+    min-width: 20px;
+  }
+  .drill-level .dl-label { color: var(--text); font-weight: 500; }
+  .drill-level .dl-desc { color: var(--text-muted); font-size: 11px; margin-left: auto; }
+
+  .drill-level:nth-child(1) { border-left-color: var(--accent); margin-left: 0; }
+  .drill-level:nth-child(2) { margin-left: 20px; }
+  .drill-level:nth-child(3) { margin-left: 40px; }
+  .drill-level:nth-child(4) { margin-left: 60px; }
+  .drill-level:nth-child(5) { margin-left: 80px; }
+
+  /* SCENARIO BOX */
+  .scenario-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+    margin: 12px 0;
+  }
+
+  .scenario-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .scenario-num {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: var(--accent);
+    background: rgba(240,165,0,0.1);
+    border: 1px solid rgba(240,165,0,0.3);
+    border-radius: 4px;
+    padding: 2px 8px;
+  }
+
+  .scenario-title {
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--text);
+  }
+
+  /* STEP LIST */
+  .step-list { counter-reset: steps; margin: 10px 0; }
+  .step-list li {
+    counter-increment: steps;
+    list-style: none;
+    padding: 7px 0 7px 36px;
+    position: relative;
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.5;
+  }
+  .step-list li::before {
+    content: counter(steps);
+    position: absolute;
+    left: 0;
+    top: 6px;
+    width: 22px;
+    height: 22px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: var(--accent);
+    text-align: center;
+    line-height: 22px;
+  }
+
+  /* TWO COLUMN LAYOUT */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
+
+  /* DIVIDER */
+  .divider { border: none; border-top: 1px solid var(--border); margin: 20px 0; }
+
+  /* FINAL SUMMARY */
+  .summary-quote {
+    background: linear-gradient(135deg, rgba(240,165,0,0.05), rgba(59,130,246,0.05));
+    border: 1px solid rgba(240,165,0,0.2);
+    border-radius: 12px;
+    padding: 24px 28px;
+    font-size: 14px;
+    line-height: 1.8;
+    color: var(--text-muted);
+    font-style: italic;
+    position: relative;
+    margin: 16px 0;
+  }
+
+  .summary-quote::before {
+    content: '"';
+    position: absolute;
+    top: -10px;
+    left: 20px;
+    font-size: 60px;
+    color: var(--accent);
+    font-family: 'Playfair Display', serif;
+    line-height: 1;
+    opacity: 0.5;
+  }
+
+  /* KEYWORD CLOUD */
+  .keyword-cloud { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0; }
+
+  .keyword {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    padding: 6px 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    color: var(--text-muted);
+    cursor: default;
+    transition: all 0.2s;
+  }
+
+  .keyword:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(240,165,0,0.06);
+  }
+
+  /* ── RESPONSIVE: hide sidebar on small screens ── */
+  @media (max-width: 768px) {
+    #sidebar { transform: translateX(-220px); }
+    #main { margin-left: 0; }
+  }
+
+  /* SCROLLBAR */
+  .slide::-webkit-scrollbar { width: 4px; }
+  .slide::-webkit-scrollbar-track { background: transparent; }
+  .slide::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<nav id="sidebar">
+  <div id="sidebar-logo">
+    <div class="oracle-tag">Oracle GL · Day 9</div>
+    <h2>Financial <span>Reporting</span></h2>
+  </div>
+
+  <div class="nav-section-label">Sections</div>
+
+  <button class="nav-btn active" onclick="goTo(0)"><span class="nav-num">00</span> Overview</button>
+  <button class="nav-btn" onclick="goTo(1)"><span class="nav-num">01</span> Why Reporting?</button>
+  <button class="nav-btn" onclick="goTo(2)"><span class="nav-num">02</span> Trial Balance</button>
+  <button class="nav-btn" onclick="goTo(3)"><span class="nav-num">03</span> Balance Sheet</button>
+  <button class="nav-btn" onclick="goTo(4)"><span class="nav-num">04</span> Income Statement</button>
+  <button class="nav-btn" onclick="goTo(5)"><span class="nav-num">05</span> Cash Flow</button>
+  <button class="nav-btn" onclick="goTo(6)"><span class="nav-num">06</span> GL Support</button>
+  <button class="nav-btn" onclick="goTo(7)"><span class="nav-num">07</span> FRS Deep Dive</button>
+  <button class="nav-btn" onclick="goTo(8)"><span class="nav-num">08</span> OTBI Analytics</button>
+  <button class="nav-btn" onclick="goTo(9)"><span class="nav-num">09</span> Account Inquiry</button>
+  <button class="nav-btn" onclick="goTo(10)"><span class="nav-num">10</span> Segment Security</button>
+  <button class="nav-btn" onclick="goTo(11)"><span class="nav-num">11</span> Data Access Sets</button>
+  <button class="nav-btn" onclick="goTo(12)"><span class="nav-num">12</span> Prod Scenarios</button>
+  <button class="nav-btn" onclick="goTo(13)"><span class="nav-num">13</span> Interview Q&amp;A</button>
+  <button class="nav-btn" onclick="goTo(14)"><span class="nav-num">14</span> Architecture</button>
+  <button class="nav-btn" onclick="goTo(15)"><span class="nav-num">15</span> Summary</button>
+</nav>
+
+<!-- MAIN -->
+<div id="main">
+  <div id="topbar">
+    <div id="progress-wrap">
+      <div id="progress-bar-bg"><div id="progress-bar" style="width:0%"></div></div>
+      <span id="slide-counter">1 / 16</span>
+    </div>
+    <div id="nav-controls">
+      <button class="ctrl-btn" id="btn-prev" onclick="prev()" disabled>← Prev</button>
+      <button class="ctrl-btn" id="btn-next" onclick="next()">Next →</button>
+    </div>
+  </div>
+
+  <div id="slide-viewport">
+
+    <!-- SLIDE 0: HERO -->
+    <div class="slide active" id="slide-0">
+      <div class="hero-slide">
+        <div class="hero-badge">Oracle General Ledger · Day 9 · Master Coverage Guide</div>
+        <div class="hero-title">
+          Financial<br><span class="line2">Reporting</span><br>FRS &amp; OTBI
+        </div>
+        <p class="hero-desc">A comprehensive deep-dive into Oracle GL financial reporting — from core statements to advanced security, real-world scenarios, and interview mastery.</p>
+        <div class="scope-grid">
+          <div class="scope-item"><div class="dot"></div>Trial Balance</div>
+          <div class="scope-item"><div class="dot"></div>Balance Sheet</div>
+          <div class="scope-item"><div class="dot"></div>Income Statement</div>
+          <div class="scope-item"><div class="dot"></div>Cash Flow</div>
+          <div class="scope-item"><div class="dot"></div>FRS Studio</div>
+          <div class="scope-item"><div class="dot"></div>OTBI Analytics</div>
+          <div class="scope-item"><div class="dot"></div>Row/Col/Content Sets</div>
+          <div class="scope-item"><div class="dot"></div>Account Drilldown</div>
+          <div class="scope-item"><div class="dot"></div>Segment Security</div>
+          <div class="scope-item"><div class="dot"></div>Data Access Sets</div>
+          <div class="scope-item"><div class="dot"></div>Production Issues</div>
+          <div class="scope-item"><div class="dot"></div>Interview Q&amp;A</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 1: WHY REPORTING -->
+    <div class="slide" id="slide-1">
+      <div class="slide-tag">Section 1</div>
+      <h1>Why Financial Reporting <span class="highlight">Matters</span></h1>
+      <p class="slide-subtitle">The primary reason organizations implement Oracle General Ledger</p>
+
+      <div class="callout callout-gold">
+        <div class="callout-icon">💡</div>
+        <div class="callout-text">
+          <strong>Core Purpose</strong>
+          All accounting ultimately exists to produce accurate financial statements, business insights, compliance reporting, and audit-ready information.
+        </div>
+      </div>
+
+      <div class="cards-grid col-2">
+        <div class="card" style="--card-accent: var(--gold)">
+          <div class="card-icon">📊</div>
+          <h4>Accurate Financial Statements</h4>
+          <p>Produce Trial Balance, Balance Sheet, P&amp;L, and Cash Flow for authoritative financial position.</p>
+        </div>
+        <div class="card" style="--card-accent: var(--blue)">
+          <div class="card-icon">🔍</div>
+          <h4>Business Insights</h4>
+          <p>Enable leadership to analyse trends, performance, and efficiency across departments.</p>
+        </div>
+        <div class="card" style="--card-accent: var(--green)">
+          <div class="card-icon">✅</div>
+          <h4>Compliance Reporting</h4>
+          <p>Meet regulatory and statutory requirements across jurisdictions and standards.</p>
+        </div>
+        <div class="card" style="--card-accent: var(--purple)">
+          <div class="card-icon">🛡️</div>
+          <h4>Audit-Ready Information</h4>
+          <p>Maintain traceable, verifiable records for internal and external audit processes.</p>
+        </div>
+      </div>
+
+      <div class="callout callout-blue">
+        <div class="callout-icon">🎯</div>
+        <div class="callout-text">
+          <strong>Key Insight</strong>
+          Finance leadership depends entirely on reports generated from GL. Without accurate reporting, accounting data has no business value.
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 2: TRIAL BALANCE -->
+    <div class="slide" id="slide-2">
+      <div class="slide-tag">Section 2.1</div>
+      <h1>Trial <span class="highlight">Balance</span></h1>
+      <p class="slide-subtitle">The verification backbone of accounting accuracy</p>
+
+      <div class="two-col">
+        <div>
+          <h3>What It Shows</h3>
+          <ul class="styled-list">
+            <li>All account balances in the ledger</li>
+            <li>Debit balances for asset &amp; expense accounts</li>
+            <li>Credit balances for liabilities, equity &amp; revenue</li>
+            <li>Net balance verification (Debits = Credits)</li>
+          </ul>
+
+          <h3>Why It's Important</h3>
+          <ul class="styled-list">
+            <li>Period-end reconciliation</li>
+            <li>Financial statement preparation base</li>
+            <li>Audit verification</li>
+            <li>Identifying abnormal balances</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Example</h3>
+          <table class="data-table">
+            <thead>
+              <tr><th>Account</th><th>Debit (₹)</th><th>Credit (₹)</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Cash</td><td>10,00,000</td><td>—</td></tr>
+              <tr><td>Revenue</td><td>—</td><td>8,00,000</td></tr>
+              <tr><td>Expense</td><td>2,00,000</td><td>—</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="qa-box" onclick="toggleQA(this)">
+        <div class="qa-question">
+          🎙️ Interview Q: What happens if Trial Balance does not balance?
+          <span class="qa-chevron">▾</span>
+        </div>
+        <div class="qa-answer">
+          <strong style="color:var(--text); font-weight:600;">Possible Causes:</strong><br><br>
+          • <span style="color:var(--accent)">Unposted journals</span> — journals entered but not posted to GL<br>
+          • <span style="color:var(--blue)">Manual incorrect entries</span> — data entry errors in journal lines<br>
+          • <span style="color:var(--green)">Suspense account issues</span> — transactions stuck in suspense<br>
+          • <span style="color:var(--red)">Import failures</span> — subledger data did not successfully import
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 3: BALANCE SHEET -->
+    <div class="slide" id="slide-3">
+      <div class="slide-tag">Section 2.2</div>
+      <h1>Balance <span class="highlight">Sheet</span></h1>
+      <p class="slide-subtitle">Snapshot of a company's financial position at a point in time</p>
+
+      <div class="formula-box">
+        <span style="color:var(--text-muted); font-size:13px;">Fundamental Equation</span>
+        <div class="eq">Assets = Liabilities + Equity</div>
+      </div>
+
+      <div class="cards-grid col-3">
+        <div class="card" style="--card-accent: var(--green)">
+          <div class="card-icon">🏦</div>
+          <h4>Assets</h4>
+          <p>Cash &amp; bank balances, inventory holdings, fixed assets (machinery, equipment), accounts receivable</p>
+        </div>
+        <div class="card" style="--card-accent: var(--red)">
+          <div class="card-icon">📋</div>
+          <h4>Liabilities</h4>
+          <p>Loans &amp; borrowings, vendor payables, accrued expenses, tax obligations</p>
+        </div>
+        <div class="card" style="--card-accent: var(--blue)">
+          <div class="card-icon">💼</div>
+          <h4>Equity</h4>
+          <p>Paid-in capital, retained earnings, reserves, shareholder funds</p>
+        </div>
+      </div>
+
+      <h3>Business Purpose</h3>
+      <div class="tags-wrap">
+        <span class="tag tag-gold">Financial Position</span>
+        <span class="tag tag-green">Liquidity Analysis</span>
+        <span class="tag tag-blue">Net Worth Assessment</span>
+        <span class="tag tag-red">Debt Obligations</span>
+        <span class="tag tag-purple">Investor Reporting</span>
+      </div>
+
+      <div class="callout callout-green">
+        <div class="callout-icon">📌</div>
+        <div class="callout-text">
+          <strong>Oracle GL Context</strong>
+          Balance Sheet in Oracle GL uses account hierarchies and segment configurations to roll up Natural Account values into Assets, Liabilities, and Equity categories automatically.
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 4: INCOME STATEMENT -->
+    <div class="slide" id="slide-4">
+      <div class="slide-tag">Section 2.3</div>
+      <h1>Income Statement / <span class="highlight">Profit &amp; Loss</span></h1>
+      <p class="slide-subtitle">Measures operational performance over a period</p>
+
+      <div class="two-col">
+        <div>
+          <div class="formula-box" style="display:flex; flex-direction:column; align-items:flex-start; gap:6px;">
+            <span style="color:var(--text-muted); font-size:12px;">Core Formula</span>
+            <div class="eq">Profit = Revenue − Expenses</div>
+          </div>
+
+          <h3>Example</h3>
+          <table class="data-table">
+            <thead><tr><th>Item</th><th>Amount (₹)</th></tr></thead>
+            <tbody>
+              <tr><td>Revenue</td><td style="color:var(--green)">50,00,000</td></tr>
+              <tr><td>Expenses</td><td style="color:var(--red)">35,00,000</td></tr>
+              <tr><td><strong>Net Profit</strong></td><td style="color:var(--accent); font-weight:600;">15,00,000</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div>
+          <h3>Business Purpose</h3>
+          <ul class="styled-list">
+            <li>Assess profitability by period</li>
+            <li>Measure operational efficiency</li>
+            <li>Enable cost control decisions</li>
+            <li>Track business growth trends</li>
+            <li>Compare actuals vs budget</li>
+          </ul>
+
+          <h3>Key Accounts</h3>
+          <div class="tags-wrap">
+            <span class="tag tag-green">Sales Revenue</span>
+            <span class="tag tag-green">Service Revenue</span>
+            <span class="tag tag-red">COGS</span>
+            <span class="tag tag-red">Salaries</span>
+            <span class="tag tag-red">Rent</span>
+            <span class="tag tag-gold">Depreciation</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 5: CASH FLOW -->
+    <div class="slide" id="slide-5">
+      <div class="slide-tag">Section 2.4</div>
+      <h1>Cash Flow <span class="highlight">Statement</span></h1>
+      <p class="slide-subtitle">Tracks real movement of cash — not just accrual accounting</p>
+
+      <div class="cards-grid col-3">
+        <div class="card" style="--card-accent: var(--blue)">
+          <div class="card-icon">⚙️</div>
+          <h4>Operating Activities</h4>
+          <p>Day-to-day business cash flows. Customer collections, vendor payments, salary disbursements, operational income.</p>
+        </div>
+        <div class="card" style="--card-accent: var(--green)">
+          <div class="card-icon">🏗️</div>
+          <h4>Investing Activities</h4>
+          <p>Long-term asset transactions. Purchase of machinery, equipment, property, sale of investments.</p>
+        </div>
+        <div class="card" style="--card-accent: var(--purple)">
+          <div class="card-icon">🏛️</div>
+          <h4>Financing Activities</h4>
+          <p>Capital &amp; debt flows. Loans received, loan repayments, dividend payments, share issuances.</p>
+        </div>
+      </div>
+
+      <h3>Why It's Critical</h3>
+      <div class="cards-grid col-2">
+        <div class="callout callout-blue" style="margin:0">
+          <div class="callout-icon">💧</div>
+          <div class="callout-text"><strong>Actual Liquidity</strong>Shows real cash available, not just accounting profit. A profitable company can still face a cash crisis.</div>
+        </div>
+        <div class="callout callout-green" style="margin:0">
+          <div class="callout-icon">🏥</div>
+          <div class="callout-text"><strong>Financial Health</strong>Reveals funding capability, ability to service debt, and capacity for investment decisions.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 6: HOW ORACLE GL SUPPORTS -->
+    <div class="slide" id="slide-6">
+      <div class="slide-tag">Section 3</div>
+      <h1>How Oracle GL <span class="highlight">Supports</span> Reporting</h1>
+      <p class="slide-subtitle">Core infrastructure that makes financial reporting possible</p>
+
+      <div class="cards-grid col-2">
+        <div class="card" style="--card-accent: var(--gold)">
+          <div class="card-icon">📚</div>
+          <h4>Ledger Balances</h4>
+          <p>Centralized account balance repository from all subledgers — AR, AP, Fixed Assets, Payroll, Inventory.</p>
+        </div>
+        <div class="card" style="--card-accent: var(--blue)">
+          <div class="card-icon">🌳</div>
+          <h4>Account Hierarchies</h4>
+          <p>Parent-child rollup structures that enable grouping accounts into meaningful financial categories.</p>
+        </div>
+        <div class="card" style="--card-accent: var(--green)">
+          <div class="card-icon">🗂️</div>
+          <h4>Multi-Period Reporting</h4>
+          <p>Compare current month, prior month, QTD, YTD, and prior year — all in a single report.</p>
+        </div>
+        <div class="card" style="--card-accent: var(--purple)">
+          <div class="card-icon">🌍</div>
+          <h4>Multi-Currency</h4>
+          <p>Report in ledger currency, transaction currency, or reporting currency with automatic conversion.</p>
+        </div>
+        <div class="card" style="--card-accent: var(--red)">
+          <div class="card-icon">🔗</div>
+          <h4>Consolidation</h4>
+          <p>Combine data from multiple ledgers and legal entities into consolidated financial statements.</p>
+        </div>
+        <div class="card" style="--card-accent: var(--accent)">
+          <div class="card-icon">🔍</div>
+          <h4>Real-Time Drilldown</h4>
+          <p>Navigate from summary balance down to the originating subledger transaction in real time.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 7: FRS -->
+    <div class="slide" id="slide-7">
+      <div class="slide-tag">Section 4</div>
+      <h1>Financial Reporting Studio <span class="highlight">(FRS)</span></h1>
+      <p class="slide-subtitle">Oracle's pixel-perfect financial statement platform</p>
+
+      <div class="callout callout-gold">
+        <div class="callout-icon">🖥️</div>
+        <div class="callout-text">
+          <strong>What is FRS?</strong>
+          Financial Reporting Studio is Oracle's board-level, pixel-perfect reporting solution. It produces highly formatted financial statements with Excel-like layouts for Balance Sheets, P&amp;L, Cash Flow, and Consolidated Statements.
+        </div>
+      </div>
+
+      <div class="cards-grid col-3">
+        <div class="card" style="--card-accent: var(--gold)">
+          <div class="card-icon">📐</div>
+          <h4>Row Sets</h4>
+          <p>Defines <strong style="color:var(--text)">what rows appear</strong> in the report. Uses parent values, account hierarchies, and account ranges to build rows like Revenue, Expenses, Assets, Liabilities.</p>
+        </div>
+        <div class="card" style="--card-accent: var(--blue)">
+          <div class="card-icon">📊</div>
+          <h4>Column Sets</h4>
+          <p>Defines <strong style="color:var(--text)">what columns appear</strong>. Configure Current Month, Previous Month, YTD, Budget vs Actual, Prior Year comparisons.</p>
+        </div>
+        <div class="card" style="--card-accent: var(--green)">
+          <div class="card-icon">🔄</div>
+          <h4>Content Sets</h4>
+          <p>Defines <strong style="color:var(--text)">which segment values dynamically repeat</strong>. Produces the same report structure for every Department, Company, or Cost Center automatically.</p>
+        </div>
+      </div>
+
+      <h3>Combined Usage Example</h3>
+      <div class="scenario-box">
+        <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; font-size:12px;">
+          <div>
+            <div style="color:var(--accent); font-weight:600; margin-bottom:6px;">Row Set</div>
+            <div style="color:var(--text-muted);">• Revenue accounts<br>• Expense accounts<br>• Operating income</div>
+          </div>
+          <div>
+            <div style="color:var(--blue); font-weight:600; margin-bottom:6px;">Column Set</div>
+            <div style="color:var(--text-muted);">• January<br>• February<br>• March / YTD</div>
+          </div>
+          <div>
+            <div style="color:var(--green); font-weight:600; margin-bottom:6px;">Content Set</div>
+            <div style="color:var(--text-muted);">• Department-wise repetition</div>
+            <div style="margin-top:8px; color:var(--text); font-size:11px; background:rgba(16,185,129,0.1); padding:6px 8px; border-radius:4px;">→ Monthly Departmental P&amp;L</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 8: OTBI -->
+    <div class="slide" id="slide-8">
+      <div class="slide-tag">Section 5</div>
+      <h1>OTBI — <span class="highlight">Oracle Transactional</span> Business Intelligence</h1>
+      <p class="slide-subtitle">Real-time, interactive analytics at the transaction level</p>
+
+      <div class="two-col">
+        <div>
+          <h3>What OTBI Provides</h3>
+          <ul class="styled-list">
+            <li>Real-time transaction-level data</li>
+            <li>Ad-hoc user-driven analysis</li>
+            <li>Interactive drill-down capability</li>
+            <li>Dashboard &amp; visualization support</li>
+            <li>Operational reporting for daily use</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Primary Users</h3>
+          <ul class="styled-list">
+            <li>Operations finance teams</li>
+            <li>Cost center managers</li>
+            <li>AP / AR analysts</li>
+            <li>Budget monitoring staff</li>
+          </ul>
+        </div>
+      </div>
+
+      <h3>OTBI vs FRS — Comparison</h3>
+      <table class="data-table">
+        <thead>
+          <tr><th>Feature</th><th>OTBI</th><th>FRS</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Purpose</td><td style="color:var(--blue)">Operational Analysis</td><td style="color:var(--accent)">Financial Statements</td></tr>
+          <tr><td>Data Level</td><td>Transaction-level detail</td><td>Summary balances</td></tr>
+          <tr><td>Nature</td><td>Real-time, live data</td><td>Structured, formatted</td></tr>
+          <tr><td>Users</td><td>Operations teams</td><td>Finance leadership &amp; board</td></tr>
+          <tr><td>Layout</td><td>Interactive, filterable</td><td>Pixel-perfect, print-ready</td></tr>
+          <tr><td>Use Case</td><td>Drill analysis &amp; ad-hoc</td><td>Board reports, compliance</td></tr>
+        </tbody>
+      </table>
+
+      <div class="qa-box" onclick="toggleQA(this)">
+        <div class="qa-question">
+          🎙️ Interview Q: When should a customer use OTBI instead of FRS?
+          <span class="qa-chevron">▾</span>
+        </div>
+        <div class="qa-answer">
+          <strong style="color:var(--blue)">Use OTBI when:</strong> Real-time transaction analysis, interactive filtering, drill-based operational reporting, ad-hoc analysis needs<br><br>
+          <strong style="color:var(--accent)">Use FRS when:</strong> Official financial statements, formatted finance reports for management, board-level reporting, consolidated statements
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 9: ACCOUNT INQUIRY -->
+    <div class="slide" id="slide-9">
+      <div class="slide-tag">Section 6</div>
+      <h1>Account Inquiry &amp; <span class="highlight">Drilldown</span></h1>
+      <p class="slide-subtitle">Tracing financial data from summary to source transaction</p>
+
+      <div class="callout callout-blue">
+        <div class="callout-icon">🔎</div>
+        <div class="callout-text">
+          <strong>Account Inquiry</strong>
+          Allows finance users to view account balances, drill into journal entries, investigate individual transactions, and trace the complete accounting source chain.
+        </div>
+      </div>
+
+      <h3>Drilldown Flow — Level by Level</h3>
+      <div class="drilldown-visual">
+        <div class="drill-level">
+          <span class="dl-num">L1</span>
+          <span class="dl-label">GL Account Balance</span>
+          <span class="dl-desc">Summary balance view</span>
+        </div>
+        <div class="drill-level">
+          <span class="dl-num">L2</span>
+          <span class="dl-label">Journal Entry</span>
+          <span class="dl-desc">Batch / journal header</span>
+        </div>
+        <div class="drill-level">
+          <span class="dl-num">L3</span>
+          <span class="dl-label">Journal Line</span>
+          <span class="dl-desc">Debit / credit detail</span>
+        </div>
+        <div class="drill-level">
+          <span class="dl-num">L4</span>
+          <span class="dl-label">Subledger Accounting (SLA)</span>
+          <span class="dl-desc">Accounting rules applied</span>
+        </div>
+        <div class="drill-level">
+          <span class="dl-num">L5</span>
+          <span class="dl-label">Original Transaction</span>
+          <span class="dl-desc">AP Invoice / PO / Expense Report</span>
+        </div>
+      </div>
+
+      <div class="two-col" style="margin-top:16px;">
+        <div class="scenario-box">
+          <div class="scenario-header"><span class="scenario-num">EXAMPLE</span><span class="scenario-title">Expense Investigation</span></div>
+          <p style="font-size:12px; color:var(--text-muted);">Finance user sees <span style="color:var(--accent)">Travel Expense = ₹8,50,000</span>. Drills down to journal entry → invoice number → employee reimbursement → original AP invoice.</p>
+        </div>
+        <div>
+          <h3>Used For</h3>
+          <div class="tags-wrap">
+            <span class="tag tag-gold">Audits</span>
+            <span class="tag tag-blue">Reconciliation</span>
+            <span class="tag tag-red">Error Investigation</span>
+            <span class="tag tag-purple">Fraud Analysis</span>
+            <span class="tag tag-green">Transaction Tracing</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 10: SEGMENT SECURITY -->
+    <div class="slide" id="slide-10">
+      <div class="slide-tag">Section 7</div>
+      <h1>Segment Value <span class="highlight">Security</span></h1>
+      <p class="slide-subtitle">Granular control over which segment values users can access</p>
+
+      <div class="two-col">
+        <div>
+          <div class="callout callout-gold">
+            <div class="callout-icon">🔐</div>
+            <div class="callout-text">
+              <strong>Definition</strong>
+              Controls access at the individual <strong>segment value</strong> level. A user may see some cost centers, departments, or companies — but not others.
+            </div>
+          </div>
+
+          <h3>Configuration Example</h3>
+          <table class="data-table">
+            <thead><tr><th>Cost Center</th><th>Location</th><th>Access</th></tr></thead>
+            <tbody>
+              <tr><td>100</td><td>Mumbai</td><td style="color:var(--green)">✓ Allowed</td></tr>
+              <tr><td>200</td><td>Delhi</td><td style="color:var(--red)">✗ Restricted</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div>
+          <h3>Why It's Important</h3>
+          <ul class="styled-list">
+            <li>Ensures data confidentiality by location</li>
+            <li>Enables business unit segregation</li>
+            <li>Supports regulatory compliance</li>
+            <li>Controls report visibility by org unit</li>
+          </ul>
+
+          <h3>Practical Impact</h3>
+          <div class="callout callout-blue" style="margin-top:10px">
+            <div class="callout-icon">👁️</div>
+            <div class="callout-text">
+              <strong>Result</strong>
+              A Mumbai user cannot see Delhi data anywhere — in Account Inquiry, FRS reports, or OTBI analyses.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 11: DATA ACCESS SETS -->
+    <div class="slide" id="slide-11">
+      <div class="slide-tag">Section 8</div>
+      <h1>Data Access <span class="highlight">Sets</span></h1>
+      <p class="slide-subtitle">Ledger-level and balancing segment access control</p>
+
+      <div class="callout callout-gold">
+        <div class="callout-icon">🗝️</div>
+        <div class="callout-text">
+          <strong>What Is a Data Access Set?</strong>
+          Controls which <strong>Ledger</strong>, <strong>Balancing Segment</strong>, or <strong>Management Segment</strong> values a user can access. Determines the accounting data scope at the ledger level.
+        </div>
+      </div>
+
+      <h3>Example Scenarios</h3>
+      <div class="cards-grid col-2">
+        <div class="scenario-box">
+          <div class="scenario-header"><span class="scenario-num">CASE 1</span><span class="scenario-title">Ledger Access</span></div>
+          <p style="font-size:12px; color:var(--text-muted);">User can access <span style="color:var(--green)">India Ledger</span> but NOT the <span style="color:var(--red)">US Ledger</span>. All report filters and balances are restricted accordingly.</p>
+        </div>
+        <div class="scenario-box">
+          <div class="scenario-header"><span class="scenario-num">CASE 2</span><span class="scenario-title">Balancing Segment</span></div>
+          <p style="font-size:12px; color:var(--text-muted);">User can access only specific <span style="color:var(--accent)">company code segments</span>, restricting which legal entities' data they can view.</p>
+        </div>
+      </div>
+
+      <h3>Segment Security vs Data Access Set</h3>
+      <table class="data-table">
+        <thead>
+          <tr><th>Feature</th><th>Segment Value Security</th><th>Data Access Set</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Controls</td><td>Individual segment values</td><td>Ledger / data access scope</td></tr>
+          <tr><td>Level</td><td>Account segment level</td><td>Ledger / balancing segment level</td></tr>
+          <tr><td>Purpose</td><td>Restrict account visibility</td><td>Restrict ledger visibility</td></tr>
+          <tr><td>Granularity</td><td>Fine-grained (cost center level)</td><td>Broader (ledger level)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- SLIDE 12: PRODUCTION SCENARIOS -->
+    <div class="slide" id="slide-12">
+      <div class="slide-tag">Section 9</div>
+      <h1>Real-World Production <span class="highlight">Scenarios</span></h1>
+      <p class="slide-subtitle">Common issues you'll encounter and how to investigate them</p>
+
+      <div class="scenario-box">
+        <div class="scenario-header"><span class="scenario-num">SCENARIO 1</span><span class="scenario-title">Report Shows Incorrect Balances</span></div>
+        <div class="two-col">
+          <div>
+            <div style="font-size:11px; color:var(--text-dim); margin-bottom:6px;">POSSIBLE CAUSES</div>
+            <ul class="styled-list" style="font-size:12px;">
+              <li>Unposted journals in the period</li>
+              <li>Incorrect account segment mapping</li>
+              <li>Incorrect account hierarchy</li>
+              <li>Wrong ledger selected in filter</li>
+              <li>Security restrictions hiding data</li>
+            </ul>
+          </div>
+          <div>
+            <div style="font-size:11px; color:var(--text-dim); margin-bottom:6px;">INVESTIGATION STEPS</div>
+            <ol class="step-list" style="font-size:12px;">
+              <li>Verify journal posting status</li>
+              <li>Verify account balances in GL</li>
+              <li>Check hierarchy configuration</li>
+              <li>Verify report filter parameters</li>
+              <li>Check security restrictions</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+
+      <div class="scenario-box">
+        <div class="scenario-header"><span class="scenario-num">SCENARIO 2</span><span class="scenario-title">Drilldown Not Working</span></div>
+        <ul class="styled-list" style="font-size:12px;">
+          <li>SLA (Subledger Accounting) linkage missing or broken</li>
+          <li>Security role does not allow drilldown</li>
+          <li>Transaction data purged from system</li>
+          <li>Reporting role configuration issue</li>
+        </ul>
+      </div>
+
+      <div class="cards-grid col-2">
+        <div class="scenario-box" style="margin:0">
+          <div class="scenario-header"><span class="scenario-num">SCENARIO 3</span><span class="scenario-title">User Cannot See Department Data</span></div>
+          <ul class="styled-list" style="font-size:12px;">
+            <li>Segment Value Security restriction active</li>
+            <li>Data Access Set not assigned</li>
+            <li>Missing role assignment</li>
+          </ul>
+        </div>
+        <div class="scenario-box" style="margin:0">
+          <div class="scenario-header"><span class="scenario-num">SCENARIO 4</span><span class="scenario-title">OTBI Differs from FRS</span></div>
+          <ul class="styled-list" style="font-size:12px;">
+            <li>OTBI uses real-time data; FRS uses posted balances</li>
+            <li>Timing differences in posting</li>
+            <li>Different filters or ledger selected</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 13: INTERVIEW Q&A -->
+    <div class="slide" id="slide-13">
+      <div class="slide-tag">Section 10</div>
+      <h1>Interview <span class="highlight">Q&amp;A</span></h1>
+      <p class="slide-subtitle">Click each question to reveal the expected answer</p>
+
+      <div class="qa-box" onclick="toggleQA(this)">
+        <div class="qa-question">Q1 — Why is financial reporting important in Oracle GL? <span class="qa-chevron">▾</span></div>
+        <div class="qa-answer">Financial reporting is the primary objective of Oracle GL. All accounting data from subledgers (AR, AP, Assets, Payroll) is consolidated in GL to produce financial statements like Trial Balance, Balance Sheet, P&amp;L, and Cash Flow reports — enabling decision-making, compliance, and audits for finance leadership.</div>
+      </div>
+
+      <div class="qa-box" onclick="toggleQA(this)">
+        <div class="qa-question">Q2 — Explain Trial Balance and its role. <span class="qa-chevron">▾</span></div>
+        <div class="qa-answer">Trial Balance lists all account balances (debit and credit) to verify accounting correctness. It ensures total debits = total credits, is used for period-end reconciliation, and forms the base for preparing financial statements. An imbalanced Trial Balance indicates unposted journals, incorrect entries, or import failures.</div>
+      </div>
+
+      <div class="qa-box" onclick="toggleQA(this)">
+        <div class="qa-question">Q3 — Difference between OTBI and FRS? <span class="qa-chevron">▾</span></div>
+        <div class="qa-answer"><strong style="color:var(--blue)">OTBI:</strong> Real-time, transaction-level, interactive analysis — used by operations teams for ad-hoc and drill-based reporting.<br><br><strong style="color:var(--accent)">FRS:</strong> Structured, formatted financial statement reporting with pixel-perfect layouts — used by finance leadership for board-level and compliance reporting.</div>
+      </div>
+
+      <div class="qa-box" onclick="toggleQA(this)">
+        <div class="qa-question">Q4 — Explain Row Sets, Column Sets, and Content Sets. <span class="qa-chevron">▾</span></div>
+        <div class="qa-answer"><strong style="color:var(--gold)">Row Sets:</strong> Define which accounts/rows appear (Revenue, Expenses, Assets).<br><strong style="color:var(--blue)">Column Sets:</strong> Define time periods and comparisons (Jan, Feb, YTD, Budget vs Actual).<br><strong style="color:var(--green)">Content Sets:</strong> Define segment values that dynamically repeat (Department-wise, Company-wise, Cost Center-wise).</div>
+      </div>
+
+      <div class="qa-box" onclick="toggleQA(this)">
+        <div class="qa-question">Q5 — Explain Segment Value Security vs Data Access Sets. <span class="qa-chevron">▾</span></div>
+        <div class="qa-answer"><strong style="color:var(--gold)">Segment Value Security:</strong> Restricts access at individual segment value level (e.g., user can only see Mumbai cost center, not Delhi).<br><br><strong style="color:var(--blue)">Data Access Sets:</strong> Controls access at the ledger/balancing segment level (e.g., user can only access India Ledger, not US Ledger). Broader scope than Segment Security.</div>
+      </div>
+
+      <div class="qa-box" onclick="toggleQA(this)">
+        <div class="qa-question">Q6 — How does drilldown work technically? <span class="qa-chevron">▾</span></div>
+        <div class="qa-answer">Finance users start from the GL Account Balance → drill into the Journal Entry → Journal Line → Subledger Accounting (SLA) events → Original Transaction (AP Invoice, Purchase Order, Expense Report). This is used for audits, reconciliation, and fraud investigation. SLA linkage must be intact for drilldown to work.</div>
+      </div>
+    </div>
+
+    <!-- SLIDE 14: ARCHITECTURE -->
+    <div class="slide" id="slide-14">
+      <div class="slide-tag">Section 11</div>
+      <h1>Financial Reporting <span class="highlight">Architecture</span></h1>
+      <p class="slide-subtitle">End-to-end flow from business transaction to reporting layer</p>
+
+      <h3>Complete Data Flow</h3>
+      <div class="flow-diagram">
+        <div class="flow-node">Business Transaction</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-node">Subledger Accounting</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-node">GL Journal</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-node highlighted">Posting</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-node">Balances</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-node">FRS / OTBI</div>
+      </div>
+
+      <div class="two-col">
+        <div>
+          <div class="callout callout-gold">
+            <div class="callout-icon">⚠️</div>
+            <div class="callout-text">
+              <strong>Why Posting Matters</strong>
+              Unposted journals may not appear in financial statements, cause balance mismatches, and create reporting inconsistencies. Always verify posting before investigating report discrepancies.
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="callout callout-blue">
+            <div class="callout-icon">🌳</div>
+            <div class="callout-text">
+              <strong>Why Hierarchies Matter</strong>
+              Reports rely on parent-child rollups and account groupings. An incorrect hierarchy leads to incorrect reporting totals — every financial statement depends on accurate account classification trees.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <h3>High-Value Questions (Real-World)</h3>
+      <div class="tags-wrap">
+        <span class="tag tag-gold">Why OTBI ≠ FRS balances?</span>
+        <span class="tag tag-blue">Incorrect hierarchy impact?</span>
+        <span class="tag tag-green">Drilldown technical flow</span>
+        <span class="tag tag-red">Reporting mismatch causes</span>
+        <span class="tag tag-purple">Data Access Set criticality</span>
+        <span class="tag tag-gold">GL balance → AP Invoice path</span>
+        <span class="tag tag-blue">Trial Balance before statements</span>
+        <span class="tag tag-green">Oracle financial security model</span>
+      </div>
+    </div>
+
+    <!-- SLIDE 15: SUMMARY -->
+    <div class="slide" id="slide-15">
+      <div class="slide-tag">Final Summary</div>
+      <h1>Master <span class="highlight">Summary</span></h1>
+      <p class="slide-subtitle">Everything you need to know for Day 9 — Oracle GL Financial Reporting</p>
+
+      <div class="summary-quote">
+        Oracle General Ledger supports financial reporting by consolidating accounting data from all subledgers into centralized ledger balances used for generating reports like Trial Balance, Balance Sheet, Profit &amp; Loss, and Cash Flow Statements. Oracle provides tools like Financial Reporting Studio (FRS) for formatted financial statements and OTBI for real-time transaction analysis. Features like Row Sets, Column Sets, Content Sets, Account Inquiry, and Drilldown help users analyze and trace financial data from summary balances to original transactions. Security mechanisms such as Segment Value Security and Data Access Sets ensure users can only access authorized financial data.
+      </div>
+
+      <h3>Key Keywords — Master These</h3>
+      <div class="keyword-cloud">
+        <span class="keyword">Trial Balance</span>
+        <span class="keyword">Balance Sheet</span>
+        <span class="keyword">Profit &amp; Loss</span>
+        <span class="keyword">Cash Flow</span>
+        <span class="keyword">FRS</span>
+        <span class="keyword">OTBI</span>
+        <span class="keyword">Row Set</span>
+        <span class="keyword">Column Set</span>
+        <span class="keyword">Content Set</span>
+        <span class="keyword">Account Inquiry</span>
+        <span class="keyword">Drilldown</span>
+        <span class="keyword">Subledger Accounting</span>
+        <span class="keyword">Segment Value Security</span>
+        <span class="keyword">Data Access Set</span>
+        <span class="keyword">Account Hierarchy</span>
+        <span class="keyword">Journal Posting</span>
+        <span class="keyword">Ledger Balances</span>
+        <span class="keyword">Financial Statements</span>
+        <span class="keyword">Consolidation</span>
+        <span class="keyword">Multi-Currency</span>
+      </div>
+
+      <div class="callout callout-green" style="margin-top:16px">
+        <div class="callout-icon">🎓</div>
+        <div class="callout-text">
+          <strong>Day 9 Complete</strong>
+          You've covered: 4 Financial Statements · FRS Studio · OTBI · Row/Col/Content Sets · Drilldown · Segment Security · Data Access Sets · 4 Production Scenarios · 6 Interview Q&amp;As · Architecture Flow
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /slide-viewport -->
+</div><!-- /main -->
+
+<script>
+  let current = 0;
+  const total = 16;
+
+  function updateNav() {
+    document.getElementById('slide-counter').textContent = `${current + 1} / ${total}`;
+    document.getElementById('progress-bar').style.width = `${((current + 1) / total) * 100}%`;
+    document.getElementById('btn-prev').disabled = current === 0;
+    document.getElementById('btn-next').disabled = current === total - 1;
+
+    document.querySelectorAll('.nav-btn').forEach((btn, i) => {
+      btn.classList.toggle('active', i === current);
+    });
+  }
+
+  function goTo(index) {
+    if (index === current) return;
+    const oldSlide = document.getElementById(`slide-${current}`);
+    const newSlide = document.getElementById(`slide-${index}`);
+
+    oldSlide.classList.add(index > current ? 'exit-left' : '');
+    oldSlide.classList.remove('active');
+
+    setTimeout(() => {
+      oldSlide.classList.remove('exit-left');
+      newSlide.classList.add('active');
+      current = index;
+      updateNav();
+    }, 50);
+
+    newSlide.style.transform = index > current ? 'translateX(40px)' : 'translateX(-40px)';
+    newSlide.style.opacity = '0';
+    setTimeout(() => {
+      newSlide.style.transform = '';
+      newSlide.style.opacity = '';
+    }, 60);
+  }
+
+  function next() { if (current < total - 1) goTo(current + 1); }
+  function prev() { if (current > 0) goTo(current - 1); }
+
+  function toggleQA(box) {
+    box.classList.toggle('open');
+  }
+
+  // Keyboard navigation
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next();
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') prev();
+  });
+
+  updateNav();
+</script>
+</body>
+</html>

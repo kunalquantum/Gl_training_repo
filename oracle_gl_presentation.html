@@ -1,0 +1,1555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Oracle General Ledger – Day 8 Master Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=IBM+Plex+Mono:wght@400;500&family=Newsreader:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --surface: #111827;
+    --surface2: #1a2235;
+    --border: #1e2d47;
+    --accent: #e8b84b;
+    --accent2: #4b9fe8;
+    --accent3: #4be8a0;
+    --accent4: #e84b7a;
+    --text: #e8eaf0;
+    --muted: #7a8aaa;
+    --highlight: rgba(232,184,75,0.08);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Newsreader', serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    background: rgba(10,14,26,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .nav-logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1rem;
+    color: var(--accent);
+    letter-spacing: 0.05em;
+  }
+  .nav-logo span { color: var(--muted); font-weight: 400; }
+  .nav-tabs {
+    display: flex;
+    gap: 0.25rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .nav-tabs::-webkit-scrollbar { display: none; }
+  .nav-tab {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.65rem;
+    padding: 0.35rem 0.75rem;
+    border-radius: 4px;
+    cursor: pointer;
+    color: var(--muted);
+    border: 1px solid transparent;
+    white-space: nowrap;
+    transition: all 0.2s;
+    background: none;
+  }
+  .nav-tab:hover { color: var(--text); border-color: var(--border); }
+  .nav-tab.active { color: var(--accent); border-color: var(--accent); background: rgba(232,184,75,0.06); }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 6rem 2rem 4rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(30,45,71,0.4) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(30,45,71,0.4) 1px, transparent 1px);
+    background-size: 60px 60px;
+  }
+  .hero-glow {
+    position: absolute;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(232,184,75,0.07) 0%, transparent 70%);
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+  }
+  .badge {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--accent);
+    border: 1px solid rgba(232,184,75,0.3);
+    padding: 0.3rem 1rem;
+    border-radius: 20px;
+    margin-bottom: 2rem;
+    position: relative;
+    background: rgba(232,184,75,0.04);
+  }
+  .hero h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2.5rem, 6vw, 5rem);
+    font-weight: 800;
+    line-height: 1.05;
+    position: relative;
+    max-width: 900px;
+    margin-bottom: 1.5rem;
+  }
+  .hero h1 .line2 { color: var(--accent); }
+  .hero-sub {
+    font-size: 1.15rem;
+    color: var(--muted);
+    max-width: 560px;
+    line-height: 1.7;
+    position: relative;
+    margin-bottom: 3rem;
+  }
+  .hero-stats {
+    display: flex;
+    gap: 3rem;
+    position: relative;
+    margin-bottom: 3rem;
+  }
+  .stat { text-align: center; }
+  .stat-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 2rem;
+    font-weight: 800;
+    color: var(--accent);
+  }
+  .stat-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--muted);
+    margin-top: 0.2rem;
+  }
+  .hero-cta {
+    display: flex;
+    gap: 1rem;
+    position: relative;
+  }
+  .btn-primary {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 0.85rem;
+    padding: 0.8rem 2rem;
+    background: var(--accent);
+    color: #0a0e1a;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.05em;
+  }
+  .btn-primary:hover { background: #f5c85a; transform: translateY(-2px); }
+  .btn-ghost {
+    font-family: 'Syne', sans-serif;
+    font-weight: 600;
+    font-size: 0.85rem;
+    padding: 0.8rem 2rem;
+    background: transparent;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* SECTIONS */
+  section {
+    padding: 5rem 2rem;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+  .section-tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--accent);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 0.75rem;
+  }
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(1.6rem, 3vw, 2.5rem);
+    font-weight: 800;
+    margin-bottom: 1rem;
+    line-height: 1.1;
+  }
+  .section-desc {
+    color: var(--muted);
+    max-width: 600px;
+    line-height: 1.7;
+    margin-bottom: 3rem;
+    font-size: 1.05rem;
+  }
+
+  /* FLOW DIAGRAM */
+  .flow-container {
+    position: relative;
+    overflow-x: auto;
+    padding: 2rem 0;
+  }
+  .flow-track {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    min-width: 900px;
+    position: relative;
+  }
+  .flow-node {
+    flex: 1;
+    position: relative;
+    cursor: pointer;
+  }
+  .flow-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem;
+    text-align: center;
+    transition: all 0.25s;
+    position: relative;
+    overflow: hidden;
+    margin: 0 0.3rem;
+  }
+  .flow-box::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--accent);
+    opacity: 0;
+    transition: opacity 0.25s;
+  }
+  .flow-node:hover .flow-box,
+  .flow-node.active .flow-box {
+    border-color: var(--accent);
+    background: var(--surface2);
+    transform: translateY(-4px);
+    box-shadow: 0 8px 24px rgba(232,184,75,0.1);
+  }
+  .flow-node:hover .flow-box::before,
+  .flow-node.active .flow-box::before { opacity: 1; }
+  .flow-num {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.6rem;
+    color: var(--accent);
+    margin-bottom: 0.5rem;
+  }
+  .flow-icon { font-size: 1.5rem; margin-bottom: 0.5rem; }
+  .flow-label {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.2;
+  }
+  .flow-arrow {
+    color: var(--accent);
+    font-size: 1.2rem;
+    opacity: 0.5;
+    flex-shrink: 0;
+    margin: 0 -0.1rem;
+  }
+  .flow-detail {
+    display: none;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-top: 2px solid var(--accent);
+    border-radius: 8px;
+    padding: 1.5rem;
+    margin-top: 1rem;
+    animation: fadeIn 0.2s ease;
+  }
+  .flow-detail.visible { display: block; }
+  .flow-detail h4 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 0.75rem;
+    font-size: 0.95rem;
+  }
+  .flow-detail p {
+    color: var(--muted);
+    font-size: 0.9rem;
+    line-height: 1.6;
+    margin-bottom: 0.5rem;
+  }
+  .flow-detail .code-block {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 0.75rem 1rem;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--accent3);
+    margin-top: 0.75rem;
+    white-space: pre;
+  }
+
+  /* CARDS GRID */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1.25rem;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.5rem;
+    transition: all 0.25s;
+    position: relative;
+    overflow: hidden;
+  }
+  .card:hover {
+    border-color: rgba(232,184,75,0.3);
+    transform: translateY(-3px);
+    box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+  }
+  .card-accent-bar {
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    border-radius: 10px 0 0 10px;
+  }
+  .card-icon { font-size: 1.8rem; margin-bottom: 0.75rem; }
+  .card-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    margin-bottom: 0.5rem;
+    color: var(--text);
+  }
+  .card-body {
+    color: var(--muted);
+    font-size: 0.9rem;
+    line-height: 1.65;
+  }
+  .card-tags { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 1rem; }
+  .tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.6rem;
+    padding: 0.2rem 0.6rem;
+    border-radius: 3px;
+    background: rgba(232,184,75,0.08);
+    color: var(--accent);
+    border: 1px solid rgba(232,184,75,0.15);
+  }
+  .tag.blue { background: rgba(75,159,232,0.08); color: var(--accent2); border-color: rgba(75,159,232,0.15); }
+  .tag.green { background: rgba(75,232,160,0.08); color: var(--accent3); border-color: rgba(75,232,160,0.15); }
+  .tag.red { background: rgba(232,75,122,0.08); color: var(--accent4); border-color: rgba(232,75,122,0.15); }
+
+  /* TIMELINE */
+  .timeline {
+    position: relative;
+    padding-left: 2rem;
+  }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 2px;
+    background: linear-gradient(to bottom, var(--accent), var(--accent2), var(--accent3));
+    border-radius: 2px;
+  }
+  .timeline-item {
+    position: relative;
+    padding: 0 0 2rem 2rem;
+    cursor: pointer;
+  }
+  .timeline-item::before {
+    content: '';
+    position: absolute;
+    left: -2.4rem;
+    top: 0.3rem;
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    background: var(--surface);
+    border: 2px solid var(--accent);
+    transition: all 0.2s;
+  }
+  .timeline-item:hover::before,
+  .timeline-item.active::before {
+    background: var(--accent);
+    box-shadow: 0 0 12px rgba(232,184,75,0.4);
+  }
+  .tl-step {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.6rem;
+    color: var(--accent);
+    margin-bottom: 0.25rem;
+  }
+  .tl-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    margin-bottom: 0.5rem;
+  }
+  .tl-body {
+    color: var(--muted);
+    font-size: 0.9rem;
+    line-height: 1.65;
+    display: none;
+  }
+  .timeline-item.active .tl-body,
+  .timeline-item:hover .tl-body { display: block; }
+
+  /* COMPARE TABLE */
+  .compare-table {
+    width: 100%;
+    border-collapse: collapse;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .compare-table thead tr {
+    background: var(--surface2);
+  }
+  .compare-table th {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 0.85rem;
+    padding: 1rem 1.25rem;
+    text-align: left;
+    border-bottom: 2px solid var(--border);
+  }
+  .compare-table th:first-child { color: var(--muted); }
+  .compare-table th:nth-child(2) { color: var(--accent); }
+  .compare-table th:nth-child(3) { color: var(--accent2); }
+  .compare-table td {
+    padding: 0.85rem 1.25rem;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.9rem;
+    vertical-align: top;
+  }
+  .compare-table tr:hover td { background: var(--surface); }
+  .compare-table td:first-child {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+  .compare-table tr:last-child td { border-bottom: none; }
+
+  /* INTERVIEW QA */
+  .qa-list { display: flex; flex-direction: column; gap: 1rem; }
+  .qa-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .qa-item:hover { border-color: rgba(232,184,75,0.2); }
+  .qa-q {
+    padding: 1.1rem 1.5rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    user-select: none;
+  }
+  .qa-q-text {
+    font-family: 'Syne', sans-serif;
+    font-weight: 600;
+    font-size: 0.95rem;
+    line-height: 1.4;
+    flex: 1;
+  }
+  .qa-q-num {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--accent);
+    background: rgba(232,184,75,0.06);
+    border: 1px solid rgba(232,184,75,0.15);
+    padding: 0.2rem 0.6rem;
+    border-radius: 3px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .qa-chevron {
+    color: var(--muted);
+    font-size: 0.9rem;
+    transition: transform 0.2s;
+    flex-shrink: 0;
+  }
+  .qa-item.open .qa-chevron { transform: rotate(180deg); }
+  .qa-a {
+    display: none;
+    padding: 1.25rem 1.5rem;
+    border-top: 1px solid var(--border);
+    background: var(--surface2);
+  }
+  .qa-item.open .qa-a { display: block; }
+  .qa-a p { color: var(--muted); font-size: 0.9rem; line-height: 1.7; margin-bottom: 0.5rem; }
+  .qa-a ul { margin: 0.5rem 0 0.5rem 1.2rem; }
+  .qa-a li { color: var(--muted); font-size: 0.9rem; line-height: 1.7; }
+  .qa-a .kw {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.8rem;
+    color: var(--accent3);
+    background: rgba(75,232,160,0.06);
+    padding: 0.1rem 0.4rem;
+    border-radius: 3px;
+  }
+
+  /* SCENARIO CARDS */
+  .scenario-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.25rem;
+  }
+  .scenario-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.5rem;
+    transition: all 0.25s;
+    position: relative;
+  }
+  .scenario-card:hover {
+    border-color: rgba(232,75,122,0.3);
+    transform: translateY(-3px);
+  }
+  .sc-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.6rem;
+    color: var(--accent4);
+    background: rgba(232,75,122,0.08);
+    border: 1px solid rgba(232,75,122,0.2);
+    padding: 0.25rem 0.6rem;
+    border-radius: 3px;
+    margin-bottom: 0.75rem;
+  }
+  .sc-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    margin-bottom: 0.75rem;
+  }
+  .sc-section { margin-bottom: 0.75rem; }
+  .sc-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.6rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 0.25rem;
+  }
+  .sc-body { font-size: 0.85rem; color: var(--muted); line-height: 1.6; }
+  .sc-steps { list-style: none; }
+  .sc-steps li {
+    font-size: 0.82rem;
+    color: var(--muted);
+    padding: 0.25rem 0;
+    padding-left: 1rem;
+    position: relative;
+  }
+  .sc-steps li::before {
+    content: '→';
+    position: absolute;
+    left: 0;
+    color: var(--accent3);
+    font-size: 0.7rem;
+  }
+
+  /* KEYWORDS CLOUD */
+  .keywords-cloud {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    padding: 2rem;
+    background: var(--surface);
+    border-radius: 12px;
+    border: 1px solid var(--border);
+  }
+  .kw-pill {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    padding: 0.5rem 1.1rem;
+    border-radius: 30px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-size: 0.85rem;
+    border: 1px solid;
+  }
+
+  /* SECTION DIVIDER */
+  .section-divider {
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--border), transparent);
+    margin: 0 2rem;
+  }
+
+  /* SUMMARY CARD */
+  .summary-box {
+    background: linear-gradient(135deg, var(--surface2) 0%, rgba(26,34,53,0.5) 100%);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--accent);
+    border-radius: 12px;
+    padding: 2.5rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .summary-box::after {
+    content: '"';
+    position: absolute;
+    top: -1rem;
+    right: 2rem;
+    font-size: 10rem;
+    color: rgba(232,184,75,0.04);
+    font-family: 'Newsreader', serif;
+    line-height: 1;
+  }
+  .summary-box p {
+    font-size: 1.1rem;
+    line-height: 1.8;
+    color: var(--text);
+    font-style: italic;
+    position: relative;
+  }
+  .summary-box strong { color: var(--accent); font-style: normal; }
+
+  /* FOOTER */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 2rem;
+    text-align: center;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--muted);
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .visible-section {
+    animation: fadeIn 0.4s ease forwards;
+  }
+
+  /* SCROLL PROGRESS */
+  .progress-bar {
+    position: fixed;
+    top: 60px; left: 0;
+    height: 2px;
+    background: linear-gradient(to right, var(--accent), var(--accent2));
+    transition: width 0.1s;
+    z-index: 99;
+  }
+
+  /* ACTIVE NAV INDICATOR */
+  .section-anchor { scroll-margin-top: 80px; }
+</style>
+</head>
+<body>
+
+<div class="progress-bar" id="progressBar"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">Oracle GL <span>// Day 8</span></div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="scrollTo('hero')">Overview</button>
+    <button class="nav-tab" onclick="scrollTo('flow')">E2E Flow</button>
+    <button class="nav-tab" onclick="scrollTo('period-close')">Period Close</button>
+    <button class="nav-tab" onclick="scrollTo('period-tasks')">Period Tasks</button>
+    <button class="nav-tab" onclick="scrollTo('intercompany')">Intercompany</button>
+    <button class="nav-tab" onclick="scrollTo('compare')">Comparisons</button>
+    <button class="nav-tab" onclick="scrollTo('scenarios')">Scenarios</button>
+    <button class="nav-tab" onclick="scrollTo('interview')">Interview Q&A</button>
+    <button class="nav-tab" onclick="scrollTo('keywords')">Keywords</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero" id="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-glow"></div>
+  <div class="badge">Day 8 · Master Coverage Guide · Oracle ERP Cloud</div>
+  <h1>
+    Oracle General<br>
+    <span class="line2">Ledger Deep Dive</span>
+  </h1>
+  <p class="hero-sub">End-to-end coverage of GL flow, period close, subledger integration, intercompany accounting, and interview readiness.</p>
+  <div class="hero-stats">
+    <div class="stat">
+      <div class="stat-num">15</div>
+      <div class="stat-label">Sections</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">12</div>
+      <div class="stat-label">Flow Steps</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">10</div>
+      <div class="stat-label">Interview Qs</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">6</div>
+      <div class="stat-label">Scenarios</div>
+    </div>
+  </div>
+  <div class="hero-cta">
+    <button class="btn-primary" onclick="scrollTo('flow')">Start Learning →</button>
+    <button class="btn-ghost" onclick="scrollTo('interview')">Interview Prep</button>
+  </div>
+</div>
+
+<div class="section-divider"></div>
+
+<!-- GL OVERVIEW CARDS -->
+<section id="overview" class="section-anchor">
+  <div class="section-tag">Section 1</div>
+  <div class="section-title">What is Oracle General Ledger?</div>
+  <div class="section-desc">Oracle GL is the central accounting repository where all subledger entries consolidate to produce financial statements.</div>
+  <div class="cards-grid">
+    <div class="card">
+      <div class="card-accent-bar" style="background:var(--accent)"></div>
+      <div class="card-icon">📒</div>
+      <div class="card-title">Final Accounting Book</div>
+      <div class="card-body">Serves as the authoritative record of all financial transactions across the organization. All subledger entries flow into GL for finalization.</div>
+      <div class="card-tags"><span class="tag">Ledger</span><span class="tag">COA</span></div>
+    </div>
+    <div class="card">
+      <div class="card-accent-bar" style="background:var(--accent2)"></div>
+      <div class="card-icon">📊</div>
+      <div class="card-title">Financial Reporting Engine</div>
+      <div class="card-body">Drives all financial statements — Balance Sheet, P&L, Trial Balance, Cash Flow — through OTBI, FRS, and Smart View integrations.</div>
+      <div class="card-tags"><span class="tag blue">OTBI</span><span class="tag blue">FRS</span><span class="tag blue">Smart View</span></div>
+    </div>
+    <div class="card">
+      <div class="card-accent-bar" style="background:var(--accent3)"></div>
+      <div class="card-icon">🌐</div>
+      <div class="card-title">Consolidation Platform</div>
+      <div class="card-body">Consolidates balances across multiple legal entities, handles currency translation, and processes intercompany eliminations for group reporting.</div>
+      <div class="card-tags"><span class="tag green">Consolidation</span><span class="tag green">Elimination</span></div>
+    </div>
+    <div class="card">
+      <div class="card-accent-bar" style="background:var(--accent4)"></div>
+      <div class="card-icon">🔒</div>
+      <div class="card-title">Period Control Mechanism</div>
+      <div class="card-body">Controls accounting periods — open, closed, or permanently closed — ensuring financial integrity and preventing unauthorized postings.</div>
+      <div class="card-tags"><span class="tag red">Period Close</span><span class="tag red">Audit</span></div>
+    </div>
+    <div class="card">
+      <div class="card-accent-bar" style="background:#9b59b6"></div>
+      <div class="card-icon">🔗</div>
+      <div class="card-title">Subledgers that Feed GL</div>
+      <div class="card-body">AP · AR · Fixed Assets · Cash Management · Procurement · Projects · Cost Management — all route accounting through SLA into GL.</div>
+      <div class="card-tags"><span class="tag">AP</span><span class="tag">AR</span><span class="tag">FA</span><span class="tag">CM</span><span class="tag">Projects</span></div>
+    </div>
+    <div class="card">
+      <div class="card-accent-bar" style="background:var(--accent2)"></div>
+      <div class="card-icon">⚙️</div>
+      <div class="card-title">Ledger Components</div>
+      <div class="card-body">A Ledger is defined by four key components: Chart of Accounts + Currency + Calendar + Accounting Method. All four must align for proper accounting.</div>
+      <div class="card-tags"><span class="tag blue">COA</span><span class="tag blue">Currency</span><span class="tag blue">Calendar</span></div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- END TO END FLOW -->
+<section id="flow" class="section-anchor">
+  <div class="section-tag">Section 2</div>
+  <div class="section-title">End-to-End GL Flow</div>
+  <div class="section-desc">Click any step to explore what happens at each stage of the accounting lifecycle.</div>
+
+  <div class="flow-container">
+    <div class="flow-track">
+      <div class="flow-node" onclick="toggleFlow(this, 'detail-1')">
+        <div class="flow-box">
+          <div class="flow-num">01</div>
+          <div class="flow-icon">🛒</div>
+          <div class="flow-label">Business Transaction</div>
+        </div>
+      </div>
+      <div class="flow-arrow">›</div>
+      <div class="flow-node" onclick="toggleFlow(this, 'detail-2')">
+        <div class="flow-box">
+          <div class="flow-num">02</div>
+          <div class="flow-icon">📝</div>
+          <div class="flow-label">Subledger Accounting (SLA)</div>
+        </div>
+      </div>
+      <div class="flow-arrow">›</div>
+      <div class="flow-node" onclick="toggleFlow(this, 'detail-3')">
+        <div class="flow-box">
+          <div class="flow-num">03</div>
+          <div class="flow-icon">📤</div>
+          <div class="flow-label">Transfer to GL</div>
+        </div>
+      </div>
+      <div class="flow-arrow">›</div>
+      <div class="flow-node" onclick="toggleFlow(this, 'detail-4')">
+        <div class="flow-box">
+          <div class="flow-num">04</div>
+          <div class="flow-icon">📥</div>
+          <div class="flow-label">Journal Import</div>
+        </div>
+      </div>
+      <div class="flow-arrow">›</div>
+      <div class="flow-node" onclick="toggleFlow(this, 'detail-5')">
+        <div class="flow-box">
+          <div class="flow-num">05</div>
+          <div class="flow-icon">✅</div>
+          <div class="flow-label">Journal Posting</div>
+        </div>
+      </div>
+      <div class="flow-arrow">›</div>
+      <div class="flow-node" onclick="toggleFlow(this, 'detail-6')">
+        <div class="flow-box">
+          <div class="flow-num">06</div>
+          <div class="flow-icon">📈</div>
+          <div class="flow-label">Financial Reporting</div>
+        </div>
+      </div>
+      <div class="flow-arrow">›</div>
+      <div class="flow-node" onclick="toggleFlow(this, 'detail-7')">
+        <div class="flow-box">
+          <div class="flow-num">07</div>
+          <div class="flow-icon">🔐</div>
+          <div class="flow-label">Period Close</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="detail-1" class="flow-detail">
+    <h4>Step 1 — Business Transaction Originates</h4>
+    <p>Every accounting entry starts with a real business event. Example: Company purchases laptops worth ₹5,00,000 from a vendor.</p>
+    <p><strong>User Actions:</strong> Create Purchase Order → Receive Goods → Create Invoice → Validate Invoice → Account Invoice</p>
+    <p><strong>Transaction lives in:</strong> Procurement & Accounts Payable subledger</p>
+  </div>
+  <div id="detail-2" class="flow-detail">
+    <h4>Step 2 — Accounting Created via SLA</h4>
+    <p>Subledger Accounting (SLA) uses Accounting Rules and Account Derivation Rules to generate the accounting entry.</p>
+    <div class="code-block">Dr  Expense Account    ₹5,00,000
+Cr  Liability Account  ₹5,00,000</div>
+    <p>⚠️ This accounting exists only in subledger tables — NOT yet in GL.</p>
+  </div>
+  <div id="detail-3" class="flow-detail">
+    <h4>Step 3 — Transfer Journal Entries to GL</h4>
+    <p>The "Transfer Journal Entries to GL" process moves accounting from subledger to GL Interface table.</p>
+    <p><strong>Key Tables:</strong> GL_INTERFACE → GL_JE_HEADERS → GL_JE_LINES</p>
+    <p>Journal Import process reads GL_INTERFACE and creates GL journals.</p>
+  </div>
+  <div id="detail-4" class="flow-detail">
+    <h4>Step 4 — Journal Import</h4>
+    <p>Oracle's Journal Import program reads from GL_INTERFACE and creates unposted journals in GL.</p>
+    <p><strong>Failure Causes:</strong> Invalid account combination · Closed period · Missing required data · Mapping issues</p>
+    <p>Review Journal Import execution report to identify and fix errors.</p>
+  </div>
+  <div id="detail-5" class="flow-detail">
+    <h4>Step 5 — Journal Posting</h4>
+    <p>Posting is mandatory — unposted journals do NOT update balances or appear in financial reports.</p>
+    <div class="code-block">Before Posting: Status = UNPOSTED
+After Posting:  Status = POSTED
+                Balances Updated ✓
+                Trial Balance Updated ✓
+                Financials Updated ✓</div>
+    <p>⚠️ Key Interview Point: Missing posting = missing financials = audit risk</p>
+  </div>
+  <div id="detail-6" class="flow-detail">
+    <h4>Step 6 — Financial Reporting</h4>
+    <p>Once posted, balances are available in all reporting tools:</p>
+    <p>📊 <strong>OTBI</strong> — Real-time, transaction-level, operational drill-down</p>
+    <p>📋 <strong>FRS</strong> — Financial statement style, board-level, stable structure</p>
+    <p>📁 <strong>Smart View</strong> — Excel-based analysis and reporting</p>
+    <p>Reports: Trial Balance · Balance Sheet · P&L · Cash Flow Statement</p>
+  </div>
+  <div id="detail-7" class="flow-detail">
+    <h4>Step 7 — Period Close</h4>
+    <p>Final control step. Once period is closed, no additional postings are allowed and financials are considered finalized.</p>
+    <p><strong>Correct Sequence:</strong> Close subledgers first (AP, AR, FA) → Reconcile → Close GL period → Generate reports</p>
+    <p>⚠️ Closing GL before subledgers prevents transfer of remaining entries → Missing accounting → Audit risk</p>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- PERIOD CLOSE SEQUENCE -->
+<section id="period-close" class="section-anchor">
+  <div class="section-tag">Section 3</div>
+  <div class="section-title">Month-End Close Sequence</div>
+  <div class="section-desc">The order of period-end activities is critical. Incorrect sequencing causes missing accounting, reconciliation failures, and audit risks.</div>
+  <div class="timeline" id="timeline">
+    <div class="timeline-item active" onclick="toggleTimeline(this)">
+      <div class="tl-step">STEP 01</div>
+      <div class="tl-title">Complete Transaction Processing</div>
+      <div class="tl-body">Ensure all business transactions for the period are fully entered, approved, and ready for accounting. No new invoices, receipts, or transactions should be pending.</div>
+    </div>
+    <div class="timeline-item" onclick="toggleTimeline(this)">
+      <div class="tl-step">STEP 02</div>
+      <div class="tl-title">Validate Transactions</div>
+      <div class="tl-body">Run validation to ensure all transactions have proper approvals, complete data, valid account combinations, and no holds or errors outstanding.</div>
+    </div>
+    <div class="timeline-item" onclick="toggleTimeline(this)">
+      <div class="tl-step">STEP 03</div>
+      <div class="tl-title">Create Accounting (SLA)</div>
+      <div class="tl-body">Run the "Create Accounting" process in each subledger. This uses SLA rules to generate the Dr/Cr accounting entries for all validated transactions.</div>
+    </div>
+    <div class="timeline-item" onclick="toggleTimeline(this)">
+      <div class="tl-step">STEP 04</div>
+      <div class="tl-title">Transfer to GL</div>
+      <div class="tl-body">Run "Transfer Journal Entries to GL" to move accounting from subledger tables into the GL_INTERFACE. Followed by Journal Import to create GL journals.</div>
+    </div>
+    <div class="timeline-item" onclick="toggleTimeline(this)">
+      <div class="tl-step">STEP 05</div>
+      <div class="tl-title">Reconcile Subledgers to GL</div>
+      <div class="tl-body">Verify subledger balances match GL balances. Investigate any mismatches — common causes include untransferred journals, unposted journals, or manual GL entries.</div>
+    </div>
+    <div class="timeline-item" onclick="toggleTimeline(this)">
+      <div class="tl-step">STEP 06</div>
+      <div class="tl-title">Run Revaluation</div>
+      <div class="tl-body">Revalue all foreign currency open balances using end-of-period exchange rates. Creates unrealized gain/loss accounting entries. Required every period end.</div>
+    </div>
+    <div class="timeline-item" onclick="toggleTimeline(this)">
+      <div class="tl-step">STEP 07</div>
+      <div class="tl-title">Run Translation</div>
+      <div class="tl-body">Convert functional currency ledger balances to reporting currency for global consolidation. Used by parent company to view subsidiary results in a single currency.</div>
+    </div>
+    <div class="timeline-item" onclick="toggleTimeline(this)">
+      <div class="tl-step">STEP 08</div>
+      <div class="tl-title">Review & Post All Journals</div>
+      <div class="tl-body">Review all unposted journals, ensure approvals are complete, then run the Post Journals process. Unposted journals will NOT appear in financial statements.</div>
+    </div>
+    <div class="timeline-item" onclick="toggleTimeline(this)">
+      <div class="tl-step">STEP 09</div>
+      <div class="tl-title">Close Subledgers (AP, AR, FA)</div>
+      <div class="tl-body">Close each subledger period individually. This prevents any new transactions from being entered for the closed period and confirms reconciliation is complete.</div>
+    </div>
+    <div class="timeline-item" onclick="toggleTimeline(this)">
+      <div class="tl-step">STEP 10</div>
+      <div class="tl-title">Close GL Period</div>
+      <div class="tl-body">Final step. Once GL period is closed, no additional postings are allowed. Financials are considered final. Trigger for external reporting and auditor review.</div>
+    </div>
+    <div class="timeline-item" onclick="toggleTimeline(this)">
+      <div class="tl-step">STEP 11</div>
+      <div class="tl-title">Generate Financial Reports</div>
+      <div class="tl-body">Produce final period-end reports: Trial Balance, Balance Sheet, Profit & Loss, Cash Flow Statement. Distribute to leadership, board, and external auditors.</div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- PERIOD-END TASKS -->
+<section id="period-tasks" class="section-anchor">
+  <div class="section-tag">Section 4</div>
+  <div class="section-title">Key Period-End Activities</div>
+  <div class="section-desc">Detailed breakdown of critical month-end tasks every functional consultant must master.</div>
+  <div class="cards-grid">
+    <div class="card">
+      <div class="card-accent-bar" style="background:var(--accent)"></div>
+      <div class="card-icon">💱</div>
+      <div class="card-title">Revaluation</div>
+      <div class="card-body">
+        Revalue foreign currency open balances using updated period-end exchange rates.<br><br>
+        <strong>Example:</strong> Vendor liability originally USD 10,000 @ rate 82 = ₹8,20,000. At month end rate 84 = ₹8,40,000.<br>
+        System creates: Dr Exchange Loss / Cr Liability (₹20,000)
+      </div>
+      <div class="card-tags"><span class="tag">Unrealized Gain/Loss</span><span class="tag">FX</span></div>
+    </div>
+    <div class="card">
+      <div class="card-accent-bar" style="background:var(--accent2)"></div>
+      <div class="card-icon">🔄</div>
+      <div class="card-title">Translation</div>
+      <div class="card-body">
+        Convert balances from functional currency to reporting currency. Used for global consolidation.<br><br>
+        <strong>Example:</strong> India ledger in INR is translated to USD for the parent company's consolidated reporting.<br>
+        Does NOT create transactional accounting — reporting purpose only.
+      </div>
+      <div class="card-tags"><span class="tag blue">Reporting Currency</span><span class="tag blue">Consolidation</span></div>
+    </div>
+    <div class="card">
+      <div class="card-accent-bar" style="background:var(--accent3)"></div>
+      <div class="card-icon">🤝</div>
+      <div class="card-title">Intercompany Reconciliation</div>
+      <div class="card-body">
+        Verify intercompany balances match between entities before consolidation.<br><br>
+        <strong>Example:</strong> Company A shows ₹10M receivable from B. Company B shows ₹9.8M payable to A. Investigate ₹0.2M gap — missing journal, timing issue, or FX difference.
+      </div>
+      <div class="card-tags"><span class="tag green">IC Balancing</span><span class="tag green">Reconciliation</span></div>
+    </div>
+    <div class="card">
+      <div class="card-accent-bar" style="background:#9b59b6"></div>
+      <div class="card-icon">🔒</div>
+      <div class="card-title">Subledger Close</div>
+      <div class="card-body">
+        Each subledger (AP, AR, FA, Projects) is closed individually before GL period close.<br><br>
+        <strong>Why it matters:</strong> Prevents late transactions from being entered, confirms reconciliation is complete, and ensures data integrity before GL is locked.
+      </div>
+      <div class="card-tags"><span class="tag">AP</span><span class="tag">AR</span><span class="tag">FA</span></div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- INTERCOMPANY -->
+<section id="intercompany" class="section-anchor">
+  <div class="section-tag">Section 5</div>
+  <div class="section-title">Intercompany Accounting</div>
+  <div class="section-desc">Transactions between entities within the same organization require special handling for balancing and consolidation eliminations.</div>
+  <div class="cards-grid" style="margin-bottom:2rem">
+    <div class="card">
+      <div class="card-icon">🏢→🏢</div>
+      <div class="card-title">Company A — Seller</div>
+      <div class="card-body">
+        When Company A sells services to Company B:
+        <div style="margin-top:0.75rem;font-family:'IBM Plex Mono',monospace;font-size:0.78rem;color:var(--accent3);background:var(--bg);padding:0.75rem;border-radius:4px;border:1px solid var(--border)">Dr  IC Receivable
+Cr  Revenue</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-icon">🏢←🏢</div>
+      <div class="card-title">Company B — Buyer</div>
+      <div class="card-body">
+        Company B records the corresponding entry:
+        <div style="margin-top:0.75rem;font-family:'IBM Plex Mono',monospace;font-size:0.78rem;color:var(--accent3);background:var(--bg);padding:0.75rem;border-radius:4px;border:1px solid var(--border)">Dr  Expense
+Cr  IC Payable</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-accent-bar" style="background:var(--accent4)"></div>
+      <div class="card-icon">❌</div>
+      <div class="card-title">Why Eliminations are Critical</div>
+      <div class="card-body">
+        Without eliminating intercompany entries during consolidation:<br><br>
+        ● Revenue is double counted<br>
+        ● Expenses are double counted<br>
+        ● Consolidated group P&L is overstated<br>
+        ● Financial statements are inaccurate
+      </div>
+      <div class="card-tags"><span class="tag red">Elimination</span><span class="tag red">Consolidation</span></div>
+    </div>
+  </div>
+
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:1.5rem">
+    <div class="section-tag" style="margin-bottom:0.75rem">Oracle Support for Intercompany</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:1rem">
+      <div style="text-align:center;padding:1rem;background:var(--surface2);border-radius:8px;border:1px solid var(--border)">
+        <div style="font-size:1.5rem;margin-bottom:0.5rem">⚖️</div>
+        <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:0.85rem">Balancing Rules</div>
+        <div style="font-size:0.8rem;color:var(--muted);margin-top:0.25rem">Auto-balance entries</div>
+      </div>
+      <div style="text-align:center;padding:1rem;background:var(--surface2);border-radius:8px;border:1px solid var(--border)">
+        <div style="font-size:1.5rem;margin-bottom:0.5rem">📓</div>
+        <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:0.85rem">IC Journals</div>
+        <div style="font-size:0.8rem;color:var(--muted);margin-top:0.25rem">Dedicated journal type</div>
+      </div>
+      <div style="text-align:center;padding:1rem;background:var(--surface2);border-radius:8px;border:1px solid var(--border)">
+        <div style="font-size:1.5rem;margin-bottom:0.5rem">🔍</div>
+        <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:0.85rem">Reconciliation Reports</div>
+        <div style="font-size:0.8rem;color:var(--muted);margin-top:0.25rem">Match IC balances</div>
+      </div>
+      <div style="text-align:center;padding:1rem;background:var(--surface2);border-radius:8px;border:1px solid var(--border)">
+        <div style="font-size:1.5rem;margin-bottom:0.5rem">✂️</div>
+        <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:0.85rem">Elimination Entries</div>
+        <div style="font-size:0.8rem;color:var(--muted);margin-top:0.25rem">Remove IC at group level</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- COMPARISONS -->
+<section id="compare" class="section-anchor">
+  <div class="section-tag">Section 6</div>
+  <div class="section-title">Key Comparisons</div>
+  <div class="section-desc">Critical distinctions every functional consultant must know for interviews and project work.</div>
+
+  <div style="margin-bottom:2rem">
+    <h3 style="font-family:'Syne',sans-serif;font-weight:700;font-size:1rem;margin-bottom:1rem;color:var(--accent)">Subledger vs General Ledger</h3>
+    <table class="compare-table">
+      <thead><tr><th>Aspect</th><th>Subledger</th><th>General Ledger</th></tr></thead>
+      <tbody>
+        <tr><td>Data Level</td><td>Detailed transactional data</td><td>Summary level accounting</td></tr>
+        <tr><td>Focus</td><td>Operational accounting</td><td>Financial reporting</td></tr>
+        <tr><td>Timing</td><td>Real-time transaction focus</td><td>Enterprise-wide reporting</td></tr>
+        <tr><td>Tables</td><td>AP_INVOICES, AR_TRX tables</td><td>GL_JE_HEADERS, GL_BALANCES</td></tr>
+        <tr><td>Close</td><td>Closed first (per module)</td><td>Closed last (final step)</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div style="margin-bottom:2rem">
+    <h3 style="font-family:'Syne',sans-serif;font-weight:700;font-size:1rem;margin-bottom:1rem;color:var(--accent2)">Revaluation vs Translation</h3>
+    <table class="compare-table">
+      <thead><tr><th>Aspect</th><th>Revaluation</th><th>Translation</th></tr></thead>
+      <tbody>
+        <tr><td>Purpose</td><td>Update FX balances to current rate</td><td>Convert ledger to reporting currency</td></tr>
+        <tr><td>Accounting Impact</td><td>Yes — creates Dr/Cr entries</td><td>No — reporting adjustment only</td></tr>
+        <tr><td>Creates</td><td>Unrealized gain/loss journals</td><td>Reporting currency balances</td></tr>
+        <tr><td>Frequency</td><td>Every period end (mandatory)</td><td>For consolidation/reporting</td></tr>
+        <tr><td>Use Case</td><td>Vendor payable in USD revalued</td><td>INR ledger shown in USD for parent</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div>
+    <h3 style="font-family:'Syne',sans-serif;font-weight:700;font-size:1rem;margin-bottom:1rem;color:var(--accent3)">OTBI vs FRS</h3>
+    <table class="compare-table">
+      <thead><tr><th>Aspect</th><th>OTBI</th><th>FRS (Financial Reporting Studio)</th></tr></thead>
+      <tbody>
+        <tr><td>Data</td><td>Real-time, transaction-level detail</td><td>Financial statement style, summary</td></tr>
+        <tr><td>Used by</td><td>Business users, operations teams</td><td>Finance leadership, auditors, executives</td></tr>
+        <tr><td>Structure</td><td>Flexible, drag-and-drop</td><td>Stable, predefined structure</td></tr>
+        <tr><td>Drill-down</td><td>Full drill-down to transactions</td><td>Limited, summary focused</td></tr>
+        <tr><td>Use Case</td><td>Operational analysis, exception reports</td><td>Board packs, statutory reporting</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- SCENARIOS -->
+<section id="scenarios" class="section-anchor">
+  <div class="section-tag">Section 7</div>
+  <div class="section-title">Production Support Scenarios</div>
+  <div class="section-desc">Real-world issues that functional consultants encounter and how to diagnose and resolve them.</div>
+  <div class="scenario-grid">
+    <div class="scenario-card">
+      <div class="sc-badge">⚠️ Scenario 1</div>
+      <div class="sc-title">Journal Imported But Not Posted</div>
+      <div class="sc-section">
+        <div class="sc-label">Problem</div>
+        <div class="sc-body">AP transferred journals to GL. Journals show in GL but trial balance shows mismatch. Reports are incomplete.</div>
+      </div>
+      <div class="sc-section">
+        <div class="sc-label">Impact</div>
+        <div class="sc-body">Financials incomplete · Trial balance mismatch · Auditor queries</div>
+      </div>
+      <div class="sc-section">
+        <div class="sc-label">Resolution</div>
+        <ul class="sc-steps">
+          <li>Navigate to Manage Journals</li>
+          <li>Filter by Status = Unposted</li>
+          <li>Run Post Journals process</li>
+          <li>Validate posting errors if any</li>
+        </ul>
+      </div>
+    </div>
+    <div class="scenario-card">
+      <div class="sc-badge">⚠️ Scenario 2</div>
+      <div class="sc-title">GL Closed Before Subledger Close</div>
+      <div class="sc-section">
+        <div class="sc-label">Problem</div>
+        <div class="sc-body">GL period was closed while AP still had pending accounting to transfer.</div>
+      </div>
+      <div class="sc-section">
+        <div class="sc-label">Impact</div>
+        <div class="sc-body">AP cannot transfer entries · Expenses understated · Missing accounting · Audit issue</div>
+      </div>
+      <div class="sc-section">
+        <div class="sc-label">Resolution</div>
+        <ul class="sc-steps">
+          <li>Reopen GL period (if allowed)</li>
+          <li>Complete AP accounting</li>
+          <li>Transfer and post journals</li>
+          <li>Re-close in correct sequence</li>
+        </ul>
+      </div>
+    </div>
+    <div class="scenario-card">
+      <div class="sc-badge">⚠️ Scenario 3</div>
+      <div class="sc-title">Revaluation Not Run</div>
+      <div class="sc-section">
+        <div class="sc-label">Problem</div>
+        <div class="sc-body">Month-end revaluation was skipped for USD-denominated vendor payables.</div>
+      </div>
+      <div class="sc-section">
+        <div class="sc-label">Impact</div>
+        <div class="sc-body">Foreign balances inaccurate · Exchange gain/loss missing · Financial statements incorrect</div>
+      </div>
+      <div class="sc-section">
+        <div class="sc-label">Resolution</div>
+        <ul class="sc-steps">
+          <li>Run Revaluation for the period</li>
+          <li>Verify exchange rates exist</li>
+          <li>Review generated journals</li>
+          <li>Post revaluation entries</li>
+        </ul>
+      </div>
+    </div>
+    <div class="scenario-card">
+      <div class="sc-badge">⚠️ Scenario 4</div>
+      <div class="sc-title">Journal Import Error</div>
+      <div class="sc-section">
+        <div class="sc-label">Problem</div>
+        <div class="sc-body">Journals transferred to GL_INTERFACE but Journal Import process fails or produces error journal.</div>
+      </div>
+      <div class="sc-section">
+        <div class="sc-label">Possible Causes</div>
+        <div class="sc-body">Invalid account combination · Closed period · Suspense account issue · Incorrect mapping</div>
+      </div>
+      <div class="sc-section">
+        <div class="sc-label">Resolution</div>
+        <ul class="sc-steps">
+          <li>Review Journal Import execution report</li>
+          <li>Identify error account/segment</li>
+          <li>Correct account mapping in SLA</li>
+          <li>Reprocess Journal Import</li>
+        </ul>
+      </div>
+    </div>
+    <div class="scenario-card">
+      <div class="sc-badge">⚠️ Scenario 5</div>
+      <div class="sc-title">Data Not Visible in Reports</div>
+      <div class="sc-section">
+        <div class="sc-label">Problem</div>
+        <div class="sc-body">User says transactions entered but balances do not show in financial reports or OTBI.</div>
+      </div>
+      <div class="sc-section">
+        <div class="sc-label">Investigation Flow</div>
+        <ul class="sc-steps">
+          <li>Verify accounting created in subledger</li>
+          <li>Verify transfer to GL ran</li>
+          <li>Verify Journal Import succeeded</li>
+          <li>Verify posting completed</li>
+          <li>Check ledger/period filter in report</li>
+          <li>Check security data access</li>
+        </ul>
+      </div>
+    </div>
+    <div class="scenario-card">
+      <div class="sc-badge">⚠️ Scenario 6</div>
+      <div class="sc-title">Period Cannot Be Closed</div>
+      <div class="sc-section">
+        <div class="sc-label">Problem</div>
+        <div class="sc-body">GL period close is blocked or showing errors when attempting to close.</div>
+      </div>
+      <div class="sc-section">
+        <div class="sc-label">Common Reasons</div>
+        <div class="sc-body">Pending unposted journals · Open transactions · Unaccounted transactions · Subledger still open</div>
+      </div>
+      <div class="sc-section">
+        <div class="sc-label">Resolution</div>
+        <ul class="sc-steps">
+          <li>Close all subledgers first</li>
+          <li>Post all unposted journals</li>
+          <li>Clear unaccounted transactions</li>
+          <li>Retry GL period close</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- INTERVIEW QA -->
+<section id="interview" class="section-anchor">
+  <div class="section-tag">Section 8</div>
+  <div class="section-title">Interview Q&A</div>
+  <div class="section-desc">Expected questions with structured answers. Click each question to reveal the answer.</div>
+  <div class="qa-list">
+    <div class="qa-item open" onclick="toggleQA(this)">
+      <div class="qa-q">
+        <span class="qa-q-num">Q1</span>
+        <span class="qa-q-text">Explain the end-to-end Oracle GL flow.</span>
+        <span class="qa-chevron">▼</span>
+      </div>
+      <div class="qa-a">
+        <p>Oracle GL flow starts with a business transaction originating in a subledger (AP, AR, FA, etc.). Accounting is generated using <span class="kw">SLA</span> — Subledger Accounting — which applies accounting rules and account derivation rules to create Dr/Cr entries.</p>
+        <p>The accounting is then transferred to GL via the <span class="kw">Transfer Journal Entries to GL</span> process, which populates GL_INTERFACE. <span class="kw">Journal Import</span> reads from this interface to create unposted GL journals.</p>
+        <p><span class="kw">Posting</span> finalizes the journals, updates balances, and makes them available in <span class="kw">Trial Balance</span> and financial statements. Finally, after reconciliation and revaluation, the period is closed.</p>
+      </div>
+    </div>
+    <div class="qa-item" onclick="toggleQA(this)">
+      <div class="qa-q">
+        <span class="qa-q-num">Q2</span>
+        <span class="qa-q-text">What is the difference between Subledger and General Ledger?</span>
+        <span class="qa-chevron">▼</span>
+      </div>
+      <div class="qa-a">
+        <p><span class="kw">Subledger</span> holds detailed transactional data at the operational level. It captures every individual invoice, payment, receipt, or asset event. Examples: AP, AR, Fixed Assets. Subledger is closed first during month-end.</p>
+        <p><span class="kw">General Ledger</span> holds summary-level accounting used for financial reporting. It aggregates subledger entries and provides the foundation for Balance Sheet, P&L, and other financial statements. GL is the last to close.</p>
+      </div>
+    </div>
+    <div class="qa-item" onclick="toggleQA(this)">
+      <div class="qa-q">
+        <span class="qa-q-num">Q3</span>
+        <span class="qa-q-text">What is the difference between Revaluation and Translation?</span>
+        <span class="qa-chevron">▼</span>
+      </div>
+      <div class="qa-a">
+        <p><span class="kw">Revaluation</span> updates the value of open foreign currency balances (like vendor payables or receivables) using current exchange rates. It creates actual accounting entries — unrealized gain or loss — and directly impacts the income statement.</p>
+        <p><span class="kw">Translation</span> converts an entire ledger's balances from functional currency to reporting currency. It does NOT create transactional accounting. Its purpose is for global consolidated reporting — e.g., showing India's INR ledger in USD for the parent company.</p>
+        <ul>
+          <li>Revaluation = accounting impact (Dr/Cr)</li>
+          <li>Translation = reporting adjustment only</li>
+        </ul>
+      </div>
+    </div>
+    <div class="qa-item" onclick="toggleQA(this)">
+      <div class="qa-q">
+        <span class="qa-q-num">Q4</span>
+        <span class="qa-q-text">What happens if journals are not posted?</span>
+        <span class="qa-chevron">▼</span>
+      </div>
+      <div class="qa-a">
+        <p>Unposted journals do NOT update GL balances. This means:</p>
+        <ul>
+          <li>Financial reports (Balance Sheet, P&L) are incomplete</li>
+          <li>Trial Balance shows incorrect/missing balances</li>
+          <li>Subledger-to-GL reconciliation will show mismatches</li>
+          <li>Period close will be blocked (some scenarios)</li>
+          <li>Auditors will flag missing accounting</li>
+        </ul>
+        <p>Resolution: Navigate to Manage Journals → filter Unposted → run Post Journals process.</p>
+      </div>
+    </div>
+    <div class="qa-item" onclick="toggleQA(this)">
+      <div class="qa-q">
+        <span class="qa-q-num">Q5</span>
+        <span class="qa-q-text">Why does period close sequence matter?</span>
+        <span class="qa-chevron">▼</span>
+      </div>
+      <div class="qa-a">
+        <p>The sequence matters because each step depends on the previous one being complete:</p>
+        <ul>
+          <li>Closing <span class="kw">GL before subledgers</span> = subledger cannot transfer remaining entries = missing accounting</li>
+          <li>Skipping <span class="kw">revaluation</span> = inaccurate FX balances = wrong financials</li>
+          <li>Not posting <span class="kw">journals before close</span> = incomplete balances = audit risk</li>
+          <li>Incorrect sequence = reconciliation failures = reporting inaccuracies</li>
+        </ul>
+      </div>
+    </div>
+    <div class="qa-item" onclick="toggleQA(this)">
+      <div class="qa-q">
+        <span class="qa-q-num">Q6</span>
+        <span class="qa-q-text">Explain Intercompany Accounting in Oracle.</span>
+        <span class="qa-chevron">▼</span>
+      </div>
+      <div class="qa-a">
+        <p>Intercompany accounting handles transactions between legal entities within the same organization. When Company A sells to Company B:</p>
+        <ul>
+          <li>Company A: Dr IC Receivable / Cr Revenue</li>
+          <li>Company B: Dr Expense / Cr IC Payable</li>
+        </ul>
+        <p>Oracle uses <span class="kw">Intercompany Balancing Rules</span> to auto-generate the mirror entries. During consolidation, these intercompany balances must be <span class="kw">eliminated</span> — otherwise revenue and expenses are double-counted in group financials.</p>
+      </div>
+    </div>
+    <div class="qa-item" onclick="toggleQA(this)">
+      <div class="qa-q">
+        <span class="qa-q-num">Q7</span>
+        <span class="qa-q-text">What causes Journal Import failures? How do you resolve?</span>
+        <span class="qa-chevron">▼</span>
+      </div>
+      <div class="qa-a">
+        <p>Journal Import failures are common in production. Causes include:</p>
+        <ul>
+          <li><span class="kw">Invalid account combination</span> — segment values don't match enabled combinations</li>
+          <li><span class="kw">Closed period</span> — trying to import into an already-closed accounting period</li>
+          <li><span class="kw">Missing required fields</span> — journal category, source, currency not populated</li>
+          <li><span class="kw">Suspense account issues</span> — suspense not enabled but imbalanced entry</li>
+          <li><span class="kw">SLA mapping errors</span> — account derivation rule pointing to wrong segment</li>
+        </ul>
+        <p>Resolution: Review Journal Import execution report → identify error line → fix mapping in SLA or source data → reprocess.</p>
+      </div>
+    </div>
+    <div class="qa-item" onclick="toggleQA(this)">
+      <div class="qa-q">
+        <span class="qa-q-num">Q8</span>
+        <span class="qa-q-text">What is the role of SLA (Subledger Accounting)?</span>
+        <span class="qa-chevron">▼</span>
+      </div>
+      <div class="qa-a">
+        <p><span class="kw">SLA — Subledger Accounting</span> is the accounting engine that sits between each subledger and GL. It:</p>
+        <ul>
+          <li>Applies Accounting Method rules to determine Dr/Cr accounts</li>
+          <li>Uses Account Derivation Rules to derive segment values from transaction attributes</li>
+          <li>Supports multiple accounting representations for the same transaction (e.g., local GAAP + IFRS)</li>
+          <li>Generates the accounting entries that are then transferred to GL</li>
+        </ul>
+        <p>SLA is highly configurable — the same invoice can produce different accounting for different regulatory requirements.</p>
+      </div>
+    </div>
+    <div class="qa-item" onclick="toggleQA(this)">
+      <div class="qa-q">
+        <span class="qa-q-num">Q9</span>
+        <span class="qa-q-text">Why do Subledger and GL mismatches happen?</span>
+        <span class="qa-chevron">▼</span>
+      </div>
+      <div class="qa-a">
+        <p>Common root causes of subledger-to-GL reconciliation mismatches:</p>
+        <ul>
+          <li><span class="kw">Untransferred journals</span> — accounting created in subledger but not yet transferred to GL</li>
+          <li><span class="kw">Unposted journals</span> — transferred but not posted in GL</li>
+          <li><span class="kw">Manual GL entries</span> — posted directly in GL without corresponding subledger entry</li>
+          <li><span class="kw">Timing mismatch</span> — subledger in one period, GL in another</li>
+          <li><span class="kw">Currency differences</span> — rounding or rate discrepancies</li>
+        </ul>
+        <p>Resolution: Identify the gap category, post pending journals, investigate manual entries.</p>
+      </div>
+    </div>
+    <div class="qa-item" onclick="toggleQA(this)">
+      <div class="qa-q">
+        <span class="qa-q-num">Q10</span>
+        <span class="qa-q-text">Why are eliminations critical in Consolidation?</span>
+        <span class="qa-chevron">▼</span>
+      </div>
+      <div class="qa-a">
+        <p>In a consolidated group, intercompany transactions are internal — they don't represent real economic activity with external parties. Without eliminations:</p>
+        <ul>
+          <li>Group revenue is overstated (Company A's IC revenue should cancel with Company B's IC expense)</li>
+          <li>Group expenses are overstated</li>
+          <li>Intercompany receivables and payables inflate the balance sheet</li>
+          <li>Consolidated P&L and Balance Sheet are materially misstated</li>
+          <li>Regulatory filings and investor reporting are unreliable</li>
+        </ul>
+        <p>Oracle supports automatic elimination journals during the consolidation process.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- KEYWORDS -->
+<section id="keywords" class="section-anchor">
+  <div class="section-tag">Section 9</div>
+  <div class="section-title">Interview Keywords Glossary</div>
+  <div class="section-desc">Master these terms. Using them precisely signals functional depth to any interviewer.</div>
+  <div class="keywords-cloud">
+    <span class="kw-pill" style="background:rgba(232,184,75,0.08);color:var(--accent);border-color:rgba(232,184,75,0.25)">SLA</span>
+    <span class="kw-pill" style="background:rgba(75,159,232,0.08);color:var(--accent2);border-color:rgba(75,159,232,0.25)">Journal Import</span>
+    <span class="kw-pill" style="background:rgba(75,232,160,0.08);color:var(--accent3);border-color:rgba(75,232,160,0.25)">Posting</span>
+    <span class="kw-pill" style="background:rgba(232,184,75,0.08);color:var(--accent);border-color:rgba(232,184,75,0.25)">Revaluation</span>
+    <span class="kw-pill" style="background:rgba(75,159,232,0.08);color:var(--accent2);border-color:rgba(75,159,232,0.25)">Translation</span>
+    <span class="kw-pill" style="background:rgba(75,232,160,0.08);color:var(--accent3);border-color:rgba(75,232,160,0.25)">Reconciliation</span>
+    <span class="kw-pill" style="background:rgba(232,75,122,0.08);color:var(--accent4);border-color:rgba(232,75,122,0.25)">Consolidation</span>
+    <span class="kw-pill" style="background:rgba(232,75,122,0.08);color:var(--accent4);border-color:rgba(232,75,122,0.25)">Elimination</span>
+    <span class="kw-pill" style="background:rgba(232,184,75,0.08);color:var(--accent);border-color:rgba(232,184,75,0.25)">Intercompany</span>
+    <span class="kw-pill" style="background:rgba(75,159,232,0.08);color:var(--accent2);border-color:rgba(75,159,232,0.25)">Ledger</span>
+    <span class="kw-pill" style="background:rgba(75,232,160,0.08);color:var(--accent3);border-color:rgba(75,232,160,0.25)">Trial Balance</span>
+    <span class="kw-pill" style="background:rgba(232,75,122,0.08);color:var(--accent4);border-color:rgba(232,75,122,0.25)">Period Close</span>
+    <span class="kw-pill" style="background:rgba(232,184,75,0.08);color:var(--accent);border-color:rgba(232,184,75,0.25)">Subledger</span>
+    <span class="kw-pill" style="background:rgba(75,159,232,0.08);color:var(--accent2);border-color:rgba(75,159,232,0.25)">OTBI</span>
+    <span class="kw-pill" style="background:rgba(75,232,160,0.08);color:var(--accent3);border-color:rgba(75,232,160,0.25)">FRS</span>
+    <span class="kw-pill" style="background:rgba(232,75,122,0.08);color:var(--accent4);border-color:rgba(232,75,122,0.25)">GL_INTERFACE</span>
+    <span class="kw-pill" style="background:rgba(232,184,75,0.08);color:var(--accent);border-color:rgba(232,184,75,0.25)">Chart of Accounts</span>
+    <span class="kw-pill" style="background:rgba(75,159,232,0.08);color:var(--accent2);border-color:rgba(75,159,232,0.25)">Accounting Method</span>
+    <span class="kw-pill" style="background:rgba(75,232,160,0.08);color:var(--accent3);border-color:rgba(75,232,160,0.25)">Unrealized Gain/Loss</span>
+    <span class="kw-pill" style="background:rgba(232,75,122,0.08);color:var(--accent4);border-color:rgba(232,75,122,0.25)">Account Derivation Rules</span>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- SUMMARY -->
+<section>
+  <div class="section-tag">Final Summary</div>
+  <div class="section-title">The Answer That Impresses</div>
+  <div class="section-desc">A structured answer for "Tell me about Oracle GL" that covers all key concepts.</div>
+  <div class="summary-box">
+    <p>
+      "<strong>Oracle General Ledger</strong> acts as the central accounting repository where accounting entries from various subledgers like <strong>AP, AR, and FA</strong> are consolidated. The end-to-end flow starts with a business transaction in a subledger, followed by accounting generation through <strong>SLA</strong>, transfer to GL, <strong>journal import, posting, reconciliation</strong>, and finally financial reporting and period close. During period-end, activities like <strong>revaluation, translation, intercompany reconciliation</strong>, and subledger close are performed in sequence to ensure financial accuracy and audit compliance. Oracle GL also supports <strong>consolidation and elimination</strong> processes for intercompany accounting across multiple entities."
+    </p>
+  </div>
+</section>
+
+<footer>
+  Oracle General Ledger · Day 8 Master Coverage Guide · Built for Interview Readiness
+</footer>
+
+<script>
+  // Scroll progress
+  window.addEventListener('scroll', () => {
+    const h = document.documentElement;
+    const pct = (h.scrollTop / (h.scrollHeight - h.clientHeight)) * 100;
+    document.getElementById('progressBar').style.width = pct + '%';
+  });
+
+  // Smooth scroll
+  function scrollTo(id) {
+    const el = document.getElementById(id);
+    if (el) el.scrollIntoView({ behavior: 'smooth' });
+    // Update active nav
+    document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+    event.target.classList.add('active');
+  }
+
+  // Flow nodes
+  let activeFlowNode = null;
+  let activeFlowDetail = null;
+  function toggleFlow(node, detailId) {
+    const detail = document.getElementById(detailId);
+    const isOpen = detail.classList.contains('visible');
+    // Close all
+    document.querySelectorAll('.flow-detail').forEach(d => d.classList.remove('visible'));
+    document.querySelectorAll('.flow-node').forEach(n => n.classList.remove('active'));
+    if (!isOpen) {
+      detail.classList.add('visible');
+      node.classList.add('active');
+    }
+  }
+
+  // Timeline
+  function toggleTimeline(item) {
+    document.querySelectorAll('.timeline-item').forEach(i => i.classList.remove('active'));
+    item.classList.add('active');
+  }
+
+  // QA
+  function toggleQA(item) {
+    const isOpen = item.classList.contains('open');
+    document.querySelectorAll('.qa-item').forEach(i => i.classList.remove('open'));
+    if (!isOpen) item.classList.add('open');
+  }
+
+  // Nav active on scroll
+  const sections = ['hero','overview','flow','period-close','period-tasks','intercompany','compare','scenarios','interview','keywords'];
+  const tabs = document.querySelectorAll('.nav-tab');
+  window.addEventListener('scroll', () => {
+    let current = '';
+    sections.forEach(id => {
+      const el = document.getElementById(id);
+      if (el && el.getBoundingClientRect().top < 100) current = id;
+    });
+    tabs.forEach((tab, i) => {
+      tab.classList.remove('active');
+      if (i === 0 && current === 'hero') tab.classList.add('active');
+    });
+  });
+</script>
+</body>
+</html>
